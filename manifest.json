@@ -1,0 +1,9 @@
+{
+  "name": "R.O.S.T. - ROSETTE",
+  "short_name": "R.O.S.T.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07060d",
+  "theme_color": "#0d0914"
+}
