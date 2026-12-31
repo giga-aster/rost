@@ -1,16 +1,10 @@
-
+```html
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>R.O.S.T. (ROSETTE) — 天体写真統合コックピット</title>
-<meta name="theme-color" content="#0d0914">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="R.O.S.T.">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="./manifest.json">
 <style>
 /* =====================================================================
    1. デザイントークン & リセット（横はみ出し完全防止）
@@ -794,4 +788,2391 @@ html[data-night="true"] .synscan-box {
     height: 100%;
     display: block;
     border-radius: 50%;
-    cursor:
+    cursor: pointer;
+}
+.compass-tip {
+    position: absolute;
+    z-index: 20;
+    pointer-events: none;
+    background: rgba(6, 7, 13, 0.96);
+    border: 1px solid var(--accent-soft);
+    color: var(--text-bright);
+    padding: 4px 9px;
+    border-radius: 7px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+.results-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+}
+.target-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 11px;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.target-card:hover { border-color: var(--accent-soft); }
+.target-card.selected { border-color: var(--accent-soft); background: rgba(225, 29, 72, 0.14); }
+
+/* =====================================================================
+   7. カレンダー＆ハッシュタグ過去比較 (CALENDAR)
+   ===================================================================== */
+.cal-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+    align-items: start;
+}
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+    width: 100%;
+}
+.cal-dow {
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 4px 0;
+}
+.cal-cell {
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 4px 2px;
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    cursor: pointer;
+    overflow: hidden;
+}
+.cal-cell.good-night { background: rgba(56, 189, 248, 0.08); border-color: rgba(56, 189, 248, 0.34); }
+.cal-cell.today { border-color: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-soft); }
+.cal-cell.selected { background: rgba(225, 29, 72, 0.18); border-color: var(--accent-soft); }
+.cal-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 700;
+}
+.cal-thumb, .cal-tags-line { display: none; }
+
+.tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--cyan-soft);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    color: var(--cyan);
+    cursor: pointer;
+}
+.tag-chip.active { background: var(--accent); border-color: var(--accent-soft); color: #fff; }
+.tag-del { background: none; border: none; color: inherit; cursor: pointer; font-weight: 700; }
+
+.rec-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.rec-card-img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #02040a; display: block; }
+
+.side-by-side { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.slider-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    aspect-ratio: 16 / 10;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: #02040a;
+    touch-action: none;
+    user-select: none;
+}
+.slider-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.slider-clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.slider-line { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent-soft); z-index: 10; cursor: ew-resize; }
+.slider-knob {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 32px; height: 32px; border-radius: 50%; background: var(--accent);
+    border: 2px solid #fff; color: #fff; font-size: 0.72rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+}
+
+/* =====================================================================
+   8. メシエ図鑑 (CATALOG)
+   ===================================================================== */
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+.catalog-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+}
+.catalog-card:hover { border-color: var(--accent-soft); }
+.catalog-card.captured { border-color: rgba(52, 211, 153, 0.45); }
+.catalog-thumb {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #04060d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.catalog-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.catalog-empty { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 800; color: rgba(148, 163, 184, 0.22); }
+
+/* =====================================================================
+   9. レスポンシブ（タブレット・デスクトップ）
+   ===================================================================== */
+@media (min-width: 640px) {
+    .cal-grid { gap: 5px; }
+    .cal-cell { min-height: 78px; padding: 5px 4px; }
+    .cal-thumb { display: block; width: 100%; height: 28px; object-fit: cover; border-radius: 4px; }
+    .cal-tags-line { display: block; width: 100%; font-family: var(--font-mono); font-size: 0.58rem; color: var(--cyan); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+    .cockpit-grid { grid-template-columns: repeat(2, 1fr); }
+    .launcher-grid { grid-template-columns: repeat(2, 1fr); }
+    .results-grid { grid-template-columns: repeat(2, 1fr); }
+    .side-by-side { grid-template-columns: repeat(2, 1fr); }
+    .catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 768px) {
+    .header-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        height: 60px;
+    }
+    .header-top-row { width: auto; }
+    .main-nav { width: auto; display: flex; gap: 4px; }
+    .nav-btn { flex-direction: row; padding: 7px 12px; font-size: 0.78rem; gap: 6px; }
+    .app-main { padding: 18px 16px 48px; }
+}
+
+@media (min-width: 1024px) {
+    .cockpit-grid { grid-template-columns: repeat(4, 1fr); }
+    .framing-layout { grid-template-columns: minmax(0, 1fr) 340px; }
+    .targets-grid { grid-template-columns: 5fr 7fr; }
+    .cal-layout { grid-template-columns: 7fr 5fr; }
+    .results-grid { grid-template-columns: repeat(3, 1fr); }
+    .catalog-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+
+<canvas id="spaceBgCanvas"></canvas>
+<div id="toastContainer"></div>
+
+<!-- =================================================================
+     上部固定ヘッダー（PC1行 / スマホ2行・全サイズ対応）
+     ================================================================= -->
+<header class="app-header">
+    <div class="header-inner">
+        <div class="header-top-row">
+            <button type="button" class="brand-btn nav-trigger" data-nav="home">
+                <div class="brand-emblem">
+                    <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="11.5" stroke="#fb7185" stroke-width="1.3" stroke-dasharray="4 2.5"/>
+                        <path d="M16 5.5C19.5 8 22 11.5 22 16C22 20.5 19.5 24 16 26.5C12.5 24 10 20.5 10 16C10 11.5 12.5 8 16 5.5Z" stroke="#e11d48" stroke-width="1.2"/>
+                        <path d="M5.5 16C8 12.5 11.5 10 16 10C20.5 10 24 12.5 26.5 16C24 19.5 20.5 22 16 22C11.5 22 8 19.5 5.5 16Z" stroke="#38bdf8" stroke-width="1.1" opacity="0.8"/>
+                        <rect x="11.5" y="12.5" width="9" height="7" rx="1" stroke="#f8fafc" stroke-width="1.3"/>
+                        <circle cx="16" cy="16" r="1.4" fill="#fb7185"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center">
+                        <span class="brand-wordmark">R.O.S.T.</span>
+                        <span class="brand-subtag">ROSETTE</span>
+                    </div>
+                    <span class="brand-desc">Rig, Optics, Sky &amp; Targeting</span>
+                </div>
+            </button>
+
+            <div class="header-actions">
+                <button id="nightModeBtn" type="button" class="btn btn-sm">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                    <span id="nightModeLabel">暗所</span>
+                </button>
+            </div>
+        </div>
+
+        <nav class="main-nav">
+            <button type="button" class="nav-btn nav-trigger active" data-nav="home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+                <span>ホーム</span>
+            </button>
+            <button type="button" class="nav-btn nav-trigger" data-nav="framing">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>構図</span>
+            </button>
+            <button type="button" class="nav-btn nav-trigger" data-nav="targets">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                <span>おすすめ</span>
+            </button>
+            <button type="button" class="nav-btn nav-trigger" data-nav="calendar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>暦・比較</span>
+            </button>
+            <button type="button" class="nav-btn nav-trigger" data-nav="catalog">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+                <span>図鑑</span>
+            </button>
+        </nav>
+    </div>
+</header>
+
+<!-- =================================================================
+     メインコンテンツ
+     ================================================================= -->
+<main class="app-main">
+
+    <!-- ***************************************************************
+         1. ホーム (HOME)
+         *************************************************************** -->
+    <section id="view-home" class="view-pane active">
+        <div class="hero-box">
+            <div class="hero-emblem">
+                <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="19" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="5 3"/>
+                    <path d="M24 7C30 11 34 17 34 24C34 31 30 37 24 41C18 37 14 31 14 24C14 17 18 11 24 7Z" stroke="#e11d48" stroke-width="1.4"/>
+                    <path d="M7 24C11 18 17 14 24 14C31 14 37 18 41 24C37 30 31 34 24 34C17 34 11 30 7 24Z" stroke="#38bdf8" stroke-width="1.2" opacity="0.8"/>
+                    <rect x="16.5" y="18.5" width="15" height="11" rx="1.5" stroke="#f8fafc" stroke-width="1.6"/>
+                    <circle cx="24" cy="24" r="2.2" fill="#fb7185"/>
+                </svg>
+            </div>
+            <h1 class="hero-title">R.O.S.T.</h1>
+            <p class="mono mt-1" style="font-size:0.75rem;letter-spacing:0.12em;color:var(--accent-soft);">ROSETTE — Rig, Optics, Sky &amp; Targeting</p>
+            <p class="mt-2" style="font-size:0.86rem;color:var(--text-muted);">
+                メシエ全110天体の構図シミュレーション、一等星方位磁針によるターゲット探索、<br>
+                ハッシュタグ過去比較カレンダー、そして自分だけのメシエ図鑑を1ファイルに統合。
+            </p>
+            <div class="flex flex-wrap justify-center gap-2 mt-3">
+                <button type="button" class="btn btn-primary nav-trigger" data-nav="framing">構図シミュレーターを開く</button>
+                <button type="button" class="btn nav-trigger" data-nav="targets">おすすめ天体を探す</button>
+                <button type="button" class="btn nav-trigger" data-nav="calendar">暦・比較へ</button>
+            </div>
+        </div>
+
+        <div class="cockpit-grid">
+            <button type="button" class="cockpit-card clickable nav-trigger" data-nav="framing">
+                <div class="flex items-center justify-between w-full">
+                    <span class="mono" style="font-size:0.66rem;color:var(--text-muted);">CURRENT RIG</span>
+                    <span id="homeRigBadge" class="badge badge-rose">ACTIVE</span>
+                </div>
+                <div>
+                    <div id="homeRigTitle" style="font-size:1rem;font-weight:700;color:var(--text-bright);">IMX585 + 400mm</div>
+                    <div id="homeRigFov" class="mono mt-1" style="font-size:0.72rem;color:var(--text-muted);">-</div>
+                </div>
+                <span style="font-size:0.72rem;color:var(--cyan);font-weight:600;">構図ビューへ →</span>
+            </button>
+
+            <div class="cockpit-card">
+                <div class="flex items-center justify-between w-full">
+                    <span class="mono" style="font-size:0.66rem;color:var(--text-muted);">MOON PHASE</span>
+                    <span id="homeMoonDate" class="mono" style="font-size:0.66rem;color:var(--text-muted);">JST</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div id="homeMoonSvg" style="width:38px;height:38px;flex-shrink:0;"></div>
+                    <div>
+                        <div id="homeMoonAge" class="mono" style="font-size:0.9rem;font-weight:700;color:var(--text-bright);">-</div>
+                        <div id="homeMoonName" style="font-size:0.72rem;color:var(--accent-soft);font-weight:600;">-</div>
+                    </div>
+                </div>
+                <div id="homeMoonAdvice" style="font-size:0.71rem;color:var(--text-muted);">-</div>
+            </div>
+
+            <button id="homeTopPickBtn" type="button" class="cockpit-card clickable">
+                <div class="flex items-center justify-between w-full">
+                    <span class="mono" style="font-size:0.66rem;color:var(--amber);">★ AI TOP PICK</span>
+                    <span id="homePrefBadge" class="badge">愛媛県</span>
+                </div>
+                <div>
+                    <div id="homeTopPickTitle" style="font-size:0.98rem;font-weight:700;color:var(--text-bright);">-</div>
+                    <div id="homeTopPickMeta" class="mono mt-1" style="font-size:0.71rem;color:var(--emerald);">-</div>
+                </div>
+                <span style="font-size:0.72rem;color:var(--accent-soft);font-weight:600;">構図で開く →</span>
+            </button>
+
+            <button type="button" class="cockpit-card clickable nav-trigger" data-nav="catalog">
+                <div class="flex items-center justify-between w-full">
+                    <span class="mono" style="font-size:0.66rem;color:var(--text-muted);">MESSIER PROGRESS</span>
+                    <span id="homeRecCount" class="badge badge-cyan">0 枚</span>
+                </div>
+                <div>
+                    <div id="homeCatText" class="mono" style="font-size:0.98rem;font-weight:700;color:var(--text-bright);">0 / 110 (0.0%)</div>
+                    <div class="progress-track mt-1"><div id="homeCatBar" class="progress-fill" style="width:0%;"></div></div>
+                </div>
+                <span style="font-size:0.72rem;color:var(--emerald);font-weight:600;">メシエ図鑑へ →</span>
+            </button>
+        </div>
+
+        <div class="mt-3" style="margin-top:20px;">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="section-heading">MODULES / BACKUP</h2>
+                <div class="flex items-center gap-2">
+                    <button id="exportJsonBtn" type="button" class="btn btn-xs">JSON書き出し</button>
+                    <button id="importJsonBtn" type="button" class="btn btn-xs">JSON復元</button>
+                    <input id="importJsonInput" type="file" accept="application/json" class="hidden">
+                </div>
+            </div>
+            <div class="launcher-grid">
+                <button type="button" class="launcher-card nav-trigger" data-nav="framing">
+                    <div class="flex justify-between items-center"><strong style="color:var(--text-bright);">構図シミュレーター</strong><span class="badge badge-rose">FRAMING</span></div>
+                    <p style="font-size:0.78rem;color:var(--text-muted);">M1〜M110の実写星野上で、ドラッグ回転・中心移動・折りたたみSynScanパッドで構図を設計。</p>
+                </button>
+                <button type="button" class="launcher-card nav-trigger" data-nav="targets">
+                    <div class="flex justify-between items-center"><strong style="color:var(--text-bright);">おすすめ天体</strong><span class="badge badge-cyan">TARGETS</span></div>
+                    <p style="font-size:0.78rem;color:var(--text-muted);">47都道府県・日時・高度＆方角制限と一等星21個付き方位磁針で今夜のAIおすすめTOP10を抽出。</p>
+                </button>
+                <button type="button" class="launcher-card nav-trigger" data-nav="calendar">
+                    <div class="flex justify-between items-center"><strong style="color:var(--text-bright);">撮影カレンダー＆比較</strong><span class="badge badge-emerald">CALENDAR</span></div>
+                    <p style="font-size:0.78rem;color:var(--text-muted);">日付ごとに複数写真を記録し、#M81・#M82等のハッシュタグで過去写真を並列＆スライダー比較。</p>
+                </button>
+                <button type="button" class="launcher-card nav-trigger" data-nav="catalog">
+                    <div class="flex justify-between items-center"><strong style="color:var(--text-bright);">メシエ図鑑</strong><span class="badge badge-amber">CATALOG</span></div>
+                    <p style="font-size:0.78rem;color:var(--text-muted);">記録写真から各天体の代表表紙1枚を選んでM1〜M110の制覇進捗をコレクション管理。</p>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ***************************************************************
+         2. 構図 (FRAMING) — 厳密に縦積み・ビュー常時表示
+         *************************************************************** -->
+    <section id="view-framing" class="view-pane">
+        <div class="framing-layout">
+
+            <!-- 左カラム：ビュー本体＋操作ストリップ（必ず縦1列 flex-direction: column） -->
+            <div class="framing-stage">
+
+                <!-- (a) 天体検索バー -->
+                <div class="panel" style="padding:10px;">
+                    <form id="searchForm" class="search-row">
+                        <input id="searchInput" type="text" class="input" placeholder="番号・名前検索 (例: 42, M81, オリオン)">
+                        <button type="submit" class="btn btn-primary">検索</button>
+                    </form>
+                    <div class="flex gap-2 mt-2">
+                        <select id="typeFilterSelect" class="select" style="width:42%;">
+                            <option value="all">種別: すべて</option>
+                            <option value="銀河">銀河</option>
+                            <option value="散光星雲">散光星雲</option>
+                            <option value="惑星状星雲">惑星状星雲</option>
+                            <option value="球状星団">球状星団</option>
+                            <option value="散開星団">散開星団</option>
+                            <option value="超新星残骸">超新星残骸</option>
+                            <option value="星列">星列・他</option>
+                        </select>
+                        <select id="messierSelect" class="select" style="width:58%;"></select>
+                    </div>
+                    <div id="searchMsg" class="mt-2 hidden" style="font-size:0.74rem;color:var(--accent-soft);"></div>
+                    <div id="searchCandidates" class="candidate-list mt-2 hidden"></div>
+                </div>
+
+                <!-- (b) 天体情報ストリップ（◀ タイトル ▶） -->
+                <div class="target-strip">
+                    <button id="prevObjBtn" type="button" class="btn btn-sm" style="flex-shrink:0;">◀</button>
+                    <div class="target-strip-info">
+                        <div class="target-strip-title" id="targetTitle">M42 オリオン大星雲</div>
+                        <div class="target-strip-meta">
+                            <span id="targetEnName">Orion Nebula</span>
+                            <span id="targetTypeBadge" class="badge badge-rose">散光星雲</span>
+                            <span id="targetMagBadge" class="badge badge-amber">4.0等</span>
+                            <span id="targetSizeBadge" class="mono">85′×60′</span>
+                        </div>
+                    </div>
+                    <button id="nextObjBtn" type="button" class="btn btn-sm" style="flex-shrink:0;">▶</button>
+                </div>
+
+                <!-- (c) スカイキャンバス（常時表示・正方形・最小280px） -->
+                <div id="skyCanvasWrap" class="sky-canvas-wrap">
+                    <canvas id="fovCanvas"></canvas>
+                    <div id="skyLoading" class="sky-loading hidden">
+                        <div class="spinner"></div>
+                        <span>実写天体写真を読み込み中...</span>
+                    </div>
+                </div>
+
+                <!-- (d) 凡例＆ズームストリップ（キャンバス直下） -->
+                <div class="legend-zoom-strip">
+                    <div class="legend-row">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span><span style="display:inline-block;width:11px;height:8px;border:2px solid #f43f5e;vertical-align:middle;margin-right:4px;"></span>構図枠</span>
+                            <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f43f5e;border:1px solid #fff;vertical-align:middle;margin-right:4px;"></span>回転ツマミ</span>
+                            <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;border:1px dashed #cbd5e1;vertical-align:middle;margin-right:4px;"></span>満月(30′)</span>
+                        </div>
+                        <span id="skyStatusBadge" class="badge">待機中</span>
+                    </div>
+                    <div class="zoom-row">
+                        <button type="button" class="btn btn-xs mono zoom-btn" data-zoom="0.5">0.5×</button>
+                        <button type="button" class="btn btn-xs mono zoom-btn btn-active" data-zoom="1">1×</button>
+                        <button type="button" class="btn btn-xs mono zoom-btn" data-zoom="1.5">1.5×</button>
+                        <button type="button" class="btn btn-xs mono zoom-btn" data-zoom="2">2×</button>
+                        <button type="button" class="btn btn-xs mono zoom-btn" data-zoom="3">3×</button>
+                        <button type="button" class="btn btn-xs mono zoom-btn" data-zoom="4">4×</button>
+                        <button id="autoFitBtn" type="button" class="btn btn-xs">自動フィット</button>
+                        <button id="resetCenterTopBtn" type="button" class="btn btn-xs">中心リセット</button>
+                    </div>
+                </div>
+
+                <!-- (e) 元のコンパクト回転角バー（ビュー直下密着） -->
+                <div class="rotation-bar">
+                    <div class="rotation-top">
+                        <span style="font-size:0.78rem;font-weight:700;color:var(--text-bright);">カメラ回転角</span>
+                        <div class="flex flex-wrap items-center gap-1">
+                            <button type="button" class="btn btn-xs mono rot-delta" data-d="-15">-15°</button>
+                            <button type="button" class="btn btn-xs mono rot-delta" data-d="-1">-1°</button>
+                            <button type="button" class="btn btn-xs mono rot-delta" data-d="1">+1°</button>
+                            <button type="button" class="btn btn-xs mono rot-delta" data-d="15">+15°</button>
+                            <button type="button" class="btn btn-xs mono rot-set" data-v="0">0°</button>
+                            <button type="button" class="btn btn-xs mono rot-set" data-v="90">90°</button>
+                            <input id="rotInput" type="number" min="0" max="360" step="1" value="0" class="input mono" style="width:58px;padding:3px 6px;text-align:right;font-size:0.78rem;">
+                            <span style="font-size:0.72rem;color:var(--text-muted);">°</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="mono" style="font-size:0.66rem;color:var(--text-dim);">0°</span>
+                        <input id="rotSlider" type="range" min="0" max="360" step="1" value="0">
+                        <span class="mono" style="font-size:0.66rem;color:var(--text-dim);">360°</span>
+                    </div>
+                </div>
+
+                <!-- (f) 折りたたみ式 SynScan風 微調整コントローラー（デフォルト折りたたみ） -->
+                <div class="synscan-box">
+                    <button id="synscanToggleBtn" type="button" class="synscan-toggle-row">
+                        <span class="synscan-toggle-text">
+                            <span class="mono" style="color:var(--cyan);" id="synscanMiniOffset">ΔX:+0.0′  ΔY:+0.0′</span>
+                            <span style="color:var(--text-dim);">|</span>
+                            <span style="color:var(--accent-soft);">微調整コントローラー (SynScan)</span>
+                        </span>
+                        <span id="synscanToggleLabel" class="badge badge-rose">展開 ▾</span>
+                    </button>
+
+                    <div id="synscanBody" class="synscan-body hidden">
+                        <div class="synscan-lcd">
+                            <div>TARGET: <strong id="lcdTarget">M42</strong></div>
+                            <div>RATE: <strong id="lcdRate">中 1.0′</strong></div>
+                            <div>OFFSET: <strong id="lcdOffset">ΔX:+0.0′ ΔY:+0.0′</strong></div>
+                            <div>ROTATE: <strong id="lcdRot">0°</strong></div>
+                            <div style="grid-column:1/-1;color:#cbd5e1;">CENTER: <span id="lcdCenter">-</span></div>
+                        </div>
+
+                        <div class="synscan-pad-layout">
+                            <div class="dpad-grid">
+                                <div></div>
+                                <button type="button" class="dpad-btn" data-dir="up" aria-label="上">▲</button>
+                                <div></div>
+                                <button type="button" class="dpad-btn" data-dir="left" aria-label="左">◀</button>
+                                <button type="button" class="dpad-btn dpad-center" id="dpadResetBtn" aria-label="中心リセット">◎</button>
+                                <button type="button" class="dpad-btn" data-dir="right" aria-label="右">▶</button>
+                                <div></div>
+                                <button type="button" class="dpad-btn" data-dir="down" aria-label="下">▼</button>
+                                <div></div>
+                            </div>
+
+                            <div class="flex flex-col gap-2" style="min-width:190px;flex:1;">
+                                <div style="font-size:0.7rem;color:var(--text-muted);">移動レート（長押し連続移動）</div>
+                                <div class="flex gap-1">
+                                    <button type="button" class="btn btn-xs rate-btn" data-rate="5" style="flex:1;">粗 5′</button>
+                                    <button type="button" class="btn btn-xs rate-btn btn-active" data-rate="1" style="flex:1;">中 1′</button>
+                                    <button type="button" class="btn btn-xs rate-btn" data-rate="0.2" style="flex:1;">微 0.2′</button>
+                                </div>
+                                <button id="recenterFetchBtn" type="button" class="btn btn-primary btn-sm w-full">枠の中心で実写を再取得</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /.framing-stage -->
+
+            <!-- 右カラム（PCサイドバー / スマホ下部）：光学＆設定パネル -->
+            <div class="panel flex flex-col gap-3">
+                <h3 class="section-heading">光学系・センサー設定</h3>
+
+                <div>
+                    <label for="sensorPreset" style="display:block;font-size:0.72rem;color:var(--text-muted);margin-bottom:4px;">センサーサイズ（3種類）</label>
+                    <select id="sensorPreset" class="select">
+                        <option value="imx585">IMX585 (11.14×6.26mm)</option>
+                        <option value="1_2_8">1/2.8型 (5.57×3.13mm)</option>
+                        <option value="custom">カスタム</option>
+                    </select>
+                    <div class="flex gap-2 mt-2">
+                        <div style="flex:1;">
+                            <label for="sensorW" style="font-size:0.68rem;color:var(--text-muted);">幅 (mm)</label>
+                            <input id="sensorW" type="number" step="0.01" value="11.14" readonly class="input mono">
+                        </div>
+                        <div style="flex:1;">
+                            <label for="sensorH" style="font-size:0.68rem;color:var(--text-muted);">高さ (mm)</label>
+                            <input id="sensorH" type="number" step="0.01" value="6.26" readonly class="input mono">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="border-top:1px solid var(--border-subtle);padding-top:10px;">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="flInput" style="font-size:0.78rem;font-weight:700;">焦点距離 (mm)</label>
+                        <input id="flInput" type="number" min="14" max="4000" step="1" value="400" class="input mono" style="width:82px;text-align:right;padding:4px 7px;">
+                    </div>
+                    <input id="flSlider" type="range" min="14" max="2000" step="1" value="400" class="mt-2">
+                    <div class="fl-quick-grid mt-2">
+                        <button type="button" class="btn btn-xs mono fl-btn" data-fl="50">50</button>
+                        <button type="button" class="btn btn-xs mono fl-btn" data-fl="135">135</button>
+                        <button type="button" class="btn btn-xs mono fl-btn" data-fl="200">200</button>
+                        <button type="button" class="btn btn-xs mono fl-btn" data-fl="300">300</button>
+                        <button type="button" class="btn btn-xs mono fl-btn" data-fl="400">400</button>
+                        <button type="button" class="btn btn-xs mono fl-btn" data-fl="500">500</button>
+                        <button type="button" class="btn btn-xs mono fl-btn" data-fl="600">600</button>
+                        <button type="button" class="btn btn-xs mono fl-btn" data-fl="800">800</button>
+                        <button type="button" class="btn btn-xs mono fl-btn" data-fl="1000">1000</button>
+                        <button type="button" class="btn btn-xs mono fl-btn" data-fl="1500">1500</button>
+                    </div>
+                </div>
+
+                <div class="sub-box flex flex-col gap-1" style="font-size:0.73rem;">
+                    <div class="flex justify-between"><span style="color:var(--text-muted);">水平×垂直 FOV</span><span id="fovInfoHV" class="mono">-</span></div>
+                    <div class="flex justify-between"><span style="color:var(--text-muted);">対角 FOV</span><span id="fovInfoD" class="mono">-</span></div>
+                    <div class="flex justify-between"><span style="color:var(--text-muted);">対象サイズ比</span><span id="fovInfoRatio" class="mono" style="color:var(--accent-soft);font-weight:700;">-</span></div>
+                    <div class="flex justify-between"><span style="color:var(--text-muted);">現在高度/方角</span><span id="fovInfoAltAz" class="mono" style="color:var(--emerald);">-</span></div>
+                </div>
+
+                <div style="border-top:1px solid var(--border-subtle);padding-top:10px;" class="flex flex-col gap-2">
+                    <label for="surveySelect" style="font-size:0.72rem;color:var(--text-muted);">背景サーベイ画像 (HiPS2FITS)</label>
+                    <select id="surveySelect" class="select">
+                        <option value="CDS/P/DSS2/color">DSS2 Color（標準カラー）</option>
+                        <option value="CDS/P/DSS2/red">DSS2 Red（Hα星雲向け）</option>
+                        <option value="CDS/P/2MASS/color">2MASS Color（赤外線）</option>
+                        <option value="offline">オフライン簡易描画</option>
+                    </select>
+                    <div class="check-grid mt-1">
+                        <label class="check-label"><input id="chkThirds" type="checkbox" checked><span>三分割グリッド</span></label>
+                        <label class="check-label"><input id="chkMoon" type="checkbox" checked><span>満月比較円 (30′)</span></label>
+                    </div>
+                </div>
+
+                <div style="border-top:1px solid var(--border-subtle);padding-top:10px;" class="flex gap-2">
+                    <button id="saveSettingsBtn" type="button" class="btn btn-primary btn-sm" style="flex:1;">設定を固定（保存）</button>
+                    <button id="resetSettingsBtn" type="button" class="btn btn-sm">初期設定にリセット</button>
+                </div>
+            </div>
+
+        </div><!-- /.framing-layout -->
+    </section>
+
+    <!-- ***************************************************************
+         3. おすすめ (TARGETS)
+         *************************************************************** -->
+    <section id="view-targets" class="view-pane">
+        <div class="panel flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2" style="border-bottom:1px solid var(--border-subtle);padding-bottom:10px;">
+                <div>
+                    <h2 style="font-size:1.08rem;font-weight:700;color:var(--text-bright);">おすすめ天体検索 (TARGETS)</h2>
+                    <p style="font-size:0.74rem;color:var(--text-muted);">47都道府県・日時・高度＆方角制限から一等星21個付き全天方位磁針とAIおすすめTOP10を表示</p>
+                </div>
+                <span id="targetsRigBadge" class="badge badge-rose">IMX585 / 400mm</span>
+            </div>
+
+            <div class="targets-grid">
+                <div class="flex flex-col gap-2">
+                    <div class="sub-box">
+                        <label for="prefSelect" style="display:block;font-size:0.72rem;color:var(--text-muted);margin-bottom:4px;">観測場所（47都道府県）</label>
+                        <select id="prefSelect" class="select"></select>
+                        <div id="prefCoord" class="mono mt-1" style="font-size:0.68rem;color:var(--text-muted);">-</div>
+                    </div>
+                    <div class="sub-box flex flex-col gap-2">
+                        <div class="flex justify-between items-center">
+                            <span style="font-size:0.72rem;color:var(--text-muted);">観測日時 (JST)</span>
+                            <span id="obsTimeBadge" class="mono" style="font-size:0.8rem;font-weight:700;color:var(--accent-soft);">21:00</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <input id="obsDateInput" type="date" class="input mono">
+                            <input id="obsTimeInput" type="time" class="input mono">
+                        </div>
+                        <input id="obsTimeSlider" type="range" min="0" max="1425" step="15" value="1260">
+                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+                            <button type="button" class="btn btn-xs time-preset" data-p="now">現在時刻</button>
+                            <button type="button" class="btn btn-xs time-preset" data-p="21">今夜21時</button>
+                            <button type="button" class="btn btn-xs time-preset" data-p="0">今夜0時</button>
+                            <button type="button" class="btn btn-xs time-preset" data-p="3">明朝3時</button>
+                        </div>
+                    </div>
+                    <div class="sub-box">
+                        <div class="flex justify-between items-center">
+                            <span style="font-size:0.72rem;color:var(--text-muted);">最低高度制限</span>
+                            <span id="minAltVal" class="mono" style="font-size:0.8rem;font-weight:700;color:var(--accent-soft);">25° 以上</span>
+                        </div>
+                        <input id="minAltSlider" type="range" min="0" max="80" step="1" value="25" class="mt-2">
+                    </div>
+                    <div class="sub-box flex flex-col gap-2">
+                        <div class="flex justify-between items-center">
+                            <span style="font-size:0.72rem;color:var(--text-muted);">方角制限（0°=北）</span>
+                            <span id="azRangeText" class="mono" style="font-size:0.71rem;color:var(--accent-soft);">全天</span>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;">
+                            <button type="button" class="btn btn-xs az-preset btn-active" data-az="0,360">全天</button>
+                            <button type="button" class="btn btn-xs az-preset" data-az="45,135">東</button>
+                            <button type="button" class="btn btn-xs az-preset" data-az="135,225">南</button>
+                            <button type="button" class="btn btn-xs az-preset" data-az="225,315">西</button>
+                            <button type="button" class="btn btn-xs az-preset" data-az="315,45">北</button>
+                        </div>
+                        <div style="font-size:0.68rem;color:var(--text-muted);" class="flex justify-between"><span>開始</span><span id="azSVal" class="mono">0°</span></div>
+                        <input id="azSSlider" type="range" min="0" max="360" step="5" value="0">
+                        <div style="font-size:0.68rem;color:var(--text-muted);" class="flex justify-between"><span>終了</span><span id="azEVal" class="mono">360°</span></div>
+                        <input id="azESlider" type="range" min="0" max="360" step="5" value="360">
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center gap-2">
+                    <div class="flex justify-between items-center w-full">
+                        <span style="font-size:0.82rem;font-weight:700;">全天方位磁針（一等星21個）</span>
+                        <label class="check-label" style="font-size:0.7rem;color:var(--text-muted);"><input id="chkMirror" type="checkbox"><span>東西反転</span></label>
+                    </div>
+                    <div class="compass-wrap">
+                        <canvas id="compassCanvas"></canvas>
+                        <div id="compassTip" class="compass-tip hidden"></div>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-3" style="font-size:0.68rem;color:var(--text-muted);">
+                        <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#fde047;margin-right:4px;"></span>一等星</span>
+                        <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:4px;"></span>一致メシエ（タップで構図へ）</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="border-top:1px solid var(--border-subtle);padding-top:12px;" class="flex flex-col gap-2">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <div class="flex items-center gap-2">
+                        <h3 style="font-size:0.9rem;font-weight:700;">一致結果</h3>
+                        <span id="hitCountBadge" class="badge badge-emerald">0件</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1">
+                        <button type="button" class="btn btn-xs sort-btn btn-active" data-sort="ai">★ AI視野おすすめ TOP10</button>
+                        <button type="button" class="btn btn-xs sort-btn" data-sort="num">番号順</button>
+                        <button type="button" class="btn btn-xs sort-btn" data-sort="mag">等級順</button>
+                    </div>
+                </div>
+                <div id="targetsResultGrid" class="results-grid"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ***************************************************************
+         4. 暦・比較 (CALENDAR)
+         *************************************************************** -->
+    <section id="view-calendar" class="view-pane">
+        <div class="panel flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2" style="border-bottom:1px solid var(--border-subtle);padding-bottom:10px;">
+                <div class="flex gap-1">
+                    <button id="calSubTabBtn" type="button" class="btn btn-sm btn-active">撮影カレンダー</button>
+                    <button id="cmpSubTabBtn" type="button" class="btn btn-sm">ハッシュタグ比較</button>
+                </div>
+                <div class="flex flex-wrap gap-1">
+                    <button id="seedDemoBtn" type="button" class="btn btn-xs">デモ記録を入れて試す</button>
+                    <button id="addRecTopBtn" type="button" class="btn btn-primary btn-sm">＋ 写真を記録</button>
+                </div>
+            </div>
+
+            <!-- カレンダー本体 -->
+            <div id="calSubPane" class="flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1">
+                        <button id="calPrevBtn" type="button" class="btn btn-sm">◀</button>
+                        <span id="calTitle" class="mono" style="font-size:0.94rem;font-weight:700;min-width:96px;text-align:center;">-</span>
+                        <button id="calNextBtn" type="button" class="btn btn-sm">▶</button>
+                        <button id="calNowBtn" type="button" class="btn btn-xs">今月</button>
+                    </div>
+                    <span style="font-size:0.7rem;color:var(--text-muted);">日付タップで記録表示・追加</span>
+                </div>
+
+                <div class="cal-layout">
+                    <div id="calGrid" class="cal-grid"></div>
+                    <div class="sub-box flex flex-col gap-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 id="selDateTitle" style="font-size:0.92rem;font-weight:700;color:var(--text-bright);">-</h3>
+                                <p id="selDateMoon" style="font-size:0.7rem;color:var(--text-muted);">-</p>
+                            </div>
+                            <button id="addRecDayBtn" type="button" class="btn btn-primary btn-xs">＋ この日に追加</button>
+                        </div>
+                        <div id="selDateList" class="flex flex-col gap-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ハッシュタグ比較 -->
+            <div id="cmpSubPane" class="hidden flex flex-col gap-3">
+                <div class="sub-box flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span style="font-size:0.78rem;font-weight:700;">タグ選択（例: #M81 で単体もペアも一括抽出）</span>
+                        <input id="cmpTagFilter" type="text" class="input" style="max-width:190px;padding:4px 8px;font-size:0.76rem;" placeholder="タグ絞り込み">
+                    </div>
+                    <div id="cmpTagCloud" class="flex flex-wrap gap-1"></div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 id="cmpHeading" style="font-size:0.88rem;font-weight:700;">タグを選んでください</h3>
+                    <div class="flex gap-1">
+                        <button id="cmpSideBtn" type="button" class="btn btn-xs btn-active">並列比較</button>
+                        <button id="cmpSliderBtn" type="button" class="btn btn-xs">スライダー重ね合わせ</button>
+                    </div>
+                </div>
+                <div id="cmpStage"></div>
+                <div id="cmpList" class="results-grid"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ***************************************************************
+         5. 図鑑 (CATALOG)
+         *************************************************************** -->
+    <section id="view-catalog" class="view-pane">
+        <div class="panel flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2" style="border-bottom:1px solid var(--border-subtle);padding-bottom:10px;">
+                <div>
+                    <h2 style="font-size:1.08rem;font-weight:700;color:var(--text-bright);">メシエ図鑑 (M1〜M110)</h2>
+                    <p style="font-size:0.72rem;color:var(--text-muted);">カレンダーで記録したタグ写真から各天体の表紙1枚を選択できます</p>
+                </div>
+                <div style="min-width:190px;">
+                    <div class="flex justify-between mono" style="font-size:0.74rem;font-weight:700;">
+                        <span>制覇進捗</span>
+                        <span id="catProgText" style="color:var(--emerald);">0 / 110</span>
+                    </div>
+                    <div class="progress-track mt-1"><div id="catProgBar" class="progress-fill" style="width:0%;"></div></div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex gap-1">
+                    <button type="button" class="btn btn-xs cat-st-btn btn-active" data-st="all">すべて</button>
+                    <button type="button" class="btn btn-xs cat-st-btn" data-st="done">撮影済み</button>
+                    <button type="button" class="btn btn-xs cat-st-btn" data-st="todo">未撮影</button>
+                </div>
+                <select id="catTypeSel" class="select" style="width:auto;min-width:120px;padding:4px 8px;font-size:0.75rem;">
+                    <option value="all">種別: すべて</option>
+                    <option value="銀河">銀河</option>
+                    <option value="散光星雲">散光星雲</option>
+                    <option value="惑星状星雲">惑星状星雲</option>
+                    <option value="球状星団">球状星団</option>
+                    <option value="散開星団">散開星団</option>
+                    <option value="超新星残骸">超新星残骸</option>
+                </select>
+                <input id="catSearch" type="text" class="input" style="max-width:200px;padding:4px 9px;font-size:0.76rem;" placeholder="番号・名前検索">
+            </div>
+
+            <div id="catalogGrid" class="catalog-grid"></div>
+        </div>
+    </section>
+
+</main>
+
+<!-- モーダル1：撮影記録追加・編集 -->
+<div id="recModal" class="modal-backdrop hidden">
+    <div class="modal-card flex flex-col gap-3">
+        <div class="flex justify-between items-center" style="border-bottom:1px solid var(--border-subtle);padding-bottom:8px;">
+            <h3 id="recModalTitle" style="font-size:0.98rem;font-weight:700;color:var(--text-bright);">撮影写真を記録</h3>
+            <button id="recCloseBtn" type="button" class="btn btn-xs">✕</button>
+        </div>
+        <form id="recForm" class="flex flex-col gap-2">
+            <input id="recId" type="hidden">
+            <div class="flex flex-wrap gap-2">
+                <div style="flex:1;min-width:130px;">
+                    <label style="font-size:0.7rem;color:var(--text-muted);">撮影日</label>
+                    <input id="recDate" type="date" class="input mono" required>
+                </div>
+                <div style="flex:2;min-width:160px;">
+                    <label style="font-size:0.7rem;color:var(--text-muted);">タイトル</label>
+                    <input id="recTitle" type="text" class="input" placeholder="例: M81 & M82 ペア撮影">
+                </div>
+            </div>
+            <div class="sub-box flex flex-col gap-2">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <span style="font-size:0.74rem;font-weight:600;">写真（最大1280px JPEG圧縮保存）</span>
+                    <input id="recFile" type="file" accept="image/*" style="font-size:0.72rem;max-width:210px;">
+                </div>
+                <img id="recPreview" class="astro-img hidden" style="width:100%;max-height:200px;object-fit:contain;border-radius:7px;background:#02040a;" alt="">
+            </div>
+            <div class="sub-box flex flex-col gap-2">
+                <div class="flex flex-wrap justify-between items-center gap-1">
+                    <span style="font-size:0.74rem;font-weight:700;color:var(--cyan);">ハッシュタグ（複数OK）</span>
+                    <button id="recAddCurBtn" type="button" class="btn btn-xs">＋ 現在の天体を追加</button>
+                </div>
+                <div id="recTagList" class="flex flex-wrap gap-1"></div>
+                <div class="flex gap-1">
+                    <input id="recTagInput" type="text" class="input" placeholder="M81, 遠征 など">
+                    <button id="recAddTagBtn" type="button" class="btn btn-sm">追加</button>
+                </div>
+                <div id="recTagSug" class="flex flex-wrap gap-1"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+                <input id="recRig" type="text" class="input" placeholder="機材 (例: IMX585 / 400mm)">
+                <input id="recExp" type="text" class="input" placeholder="露出 (例: 180s×30枚)">
+            </div>
+            <textarea id="recMemo" rows="2" class="textarea" placeholder="メモ・透明度など"></textarea>
+            <div class="flex justify-between items-center gap-2 mt-1">
+                <button id="recDelBtn" type="button" class="btn btn-danger btn-sm hidden">削除</button>
+                <div class="flex gap-2" style="margin-left:auto;">
+                    <button id="recCancelBtn" type="button" class="btn btn-sm">キャンセル</button>
+                    <button type="submit" class="btn btn-primary btn-sm">保存</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- モーダル2：メシエ図鑑 表紙選択 -->
+<div id="catModal" class="modal-backdrop hidden">
+    <div class="modal-card flex flex-col gap-3">
+        <div class="flex justify-between items-center" style="border-bottom:1px solid var(--border-subtle);padding-bottom:8px;">
+            <div>
+                <h3 id="catModalTitle" style="font-size:1.02rem;font-weight:700;color:var(--text-bright);">-</h3>
+                <p id="catModalSub" class="mono" style="font-size:0.7rem;color:var(--text-muted);">-</p>
+            </div>
+            <button id="catCloseBtn" type="button" class="btn btn-xs">✕</button>
+        </div>
+        <div id="catCoverBox" class="sub-box" style="text-align:center;"></div>
+        <div class="flex justify-between items-center">
+            <span style="font-size:0.78rem;font-weight:700;">表紙にする写真を選ぶ</span>
+            <button id="catClearCoverBtn" type="button" class="btn btn-xs">表紙をクリア</button>
+        </div>
+        <div id="catPhotoList" class="results-grid"></div>
+        <div class="flex flex-wrap gap-2" style="border-top:1px solid var(--border-subtle);padding-top:10px;">
+            <button id="catGoFrameBtn" type="button" class="btn btn-primary btn-sm">構図シミュレーターで開く</button>
+            <button id="catGoAddBtn" type="button" class="btn btn-sm">＋ この天体の写真を記録</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* =====================================================================
+   1. データ定義（メシエ全110天体・一等星21個・47都道府県・センサー3種）
+   ===================================================================== */
+const MESSIER_RAW = [
+    [1,'かに星雲','Crab Nebula','超新星残骸',5.5755,22.0145,6,4,8.4],
+    [2,'みずがめ座球状星団','Aquarius Globular','球状星団',21.5575,-0.8233,16,16,6.5],
+    [3,'りょうけん座球状星団','Canes Venatici Globular','球状星団',13.7032,28.3773,18,18,6.2],
+    [4,'さそり座球状星団','Spider Globular','球状星団',16.3931,-26.5258,36,36,5.6],
+    [5,'へび座球状星団','Rose Cluster','球状星団',15.3092,2.0810,23,23,5.6],
+    [6,'バタフライ星団','Butterfly Cluster','散開星団',17.6722,-32.2533,25,25,4.2],
+    [7,'トレミーの星団','Ptolemy Cluster','散開星団',17.8975,-34.7933,80,80,3.3],
+    [8,'干潟星雲','Lagoon Nebula','散光星雲',18.0603,-24.3867,90,40,6.0],
+    [9,'へびつかい座球状星団','Ophiuchus Globular','球状星団',17.3199,-18.5162,12,12,7.7],
+    [10,'へびつかい座球状星団','Ophiuchus Globular','球状星団',16.9525,-4.1003,20,20,6.6],
+    [11,'野鴨星団','Wild Duck Cluster','散開星団',18.8514,-6.2667,14,14,5.8],
+    [12,'へびつかい座球状星団','Gumball Globular','球状星団',16.7873,-1.9485,16,16,6.7],
+    [13,'ヘルクレス座大球状星団','Hercules Globular','球状星団',16.6949,36.4603,20,20,5.8],
+    [14,'へびつかい座球状星団','Ophiuchus Globular','球状星団',17.6267,-3.2459,11,11,7.6],
+    [15,'ペガスス座球状星団','Great Pegasus Cluster','球状星団',21.4995,12.1670,18,18,6.2],
+    [16,'わし星雲','Eagle Nebula','散光星雲',18.3133,-13.7833,35,28,6.4],
+    [17,'オメガ星雲','Omega Nebula','散光星雲',18.3464,-16.1767,46,37,6.0],
+    [18,'いて座散開星団','Black Swan Cluster','散開星団',18.3322,-17.1333,9,9,7.5],
+    [19,'へびつかい座球状星団','Ophiuchus Globular','球状星団',17.0438,-26.2679,17,17,6.8],
+    [20,'三裂星雲','Trifid Nebula','散光星雲',18.0450,-23.0300,28,28,6.3],
+    [21,'いて座散開星団','Webb\'s Cross','散開星団',18.0767,-22.5000,13,13,6.5],
+    [22,'いて座大球状星団','Great Sagittarius Cluster','球状星団',18.6067,-23.9047,32,32,5.1],
+    [23,'いて座散開星団','Sagittarius Open','散開星団',17.9511,-19.0167,27,27,6.9],
+    [24,'いて座スタークラウド','Sagittarius Star Cloud','星列',18.2817,-18.4833,90,90,4.6],
+    [25,'いて座散開星団','Sagittarius Open','散開星団',18.5267,-19.2500,32,32,4.6],
+    [26,'たて座散開星団','Scutum Open','散開星団',18.7533,-9.3833,15,15,8.0],
+    [27,'亜鈴状星雲','Dumbbell Nebula','惑星状星雲',19.9935,22.7212,8,5.6,7.4],
+    [28,'いて座球状星団','Sagittarius Globular','球状星団',18.4091,-24.8698,11.2,11.2,6.8],
+    [29,'はくちょう座散開星団','Cooling Tower','散開星団',20.3989,38.5167,7,7,7.1],
+    [30,'やぎ座球状星団','Jellyfish Cluster','球状星団',21.6728,-23.1799,12,12,7.2],
+    [31,'アンドロメダ銀河','Andromeda Galaxy','銀河',0.7123,41.2687,178,63,3.4],
+    [32,'アンドロメダ伴銀河','Le Gentil','銀河',0.7116,40.8652,8.7,6.5,8.1],
+    [33,'さんかく座銀河','Triangulum Galaxy','銀河',1.5641,30.6602,73,45,5.7],
+    [34,'ペルセウス座散開星団','Spiral Cluster','散開星団',2.7017,42.7667,35,35,5.5],
+    [35,'ふたご座散開星団','Shoe-Buckle Cluster','散開星団',6.1483,24.3333,28,28,5.3],
+    [36,'ぎょしゃ座散開星団','Pinwheel Cluster','散開星団',5.6017,34.1333,12,12,6.3],
+    [37,'ぎょしゃ座散開星団','Salt and Pepper','散開星団',5.8717,32.5500,24,24,6.2],
+    [38,'ぎょしゃ座散開星団','Starfish Cluster','散開星団',5.4783,35.8500,21,21,7.4],
+    [39,'はくちょう座散開星団','Pyramid Cluster','散開星団',21.5367,48.4333,32,32,4.6],
+    [40,'ウィンネッケ4','Winnecke 4','星列',12.3701,58.0829,1,1,8.4],
+    [41,'おおいぬ座散開星団','Little Beehive','散開星団',6.7667,-20.7500,38,38,4.5],
+    [42,'オリオン大星雲','Orion Nebula','散光星雲',5.5881,-5.3911,85,60,4.0],
+    [43,'ド・メランの星雲','De Mairan\'s Nebula','散光星雲',5.5921,-5.2700,20,15,9.0],
+    [44,'プレセペ星団','Beehive Cluster','散開星団',8.6683,19.6667,95,95,3.7],
+    [45,'プレアデス星団（すばる）','Pleiades','散開星団',3.7833,24.1167,110,110,1.6],
+    [46,'とも座散開星団','Puppis Open','散開星団',7.6967,-14.8167,27,27,6.0],
+    [47,'とも座散開星団','Puppis Open','散開星団',7.6100,-14.5000,30,30,4.4],
+    [48,'うみへび座散開星団','Hydra Open','散開星団',8.2283,-5.8000,54,54,5.5],
+    [49,'おとめ座楕円銀河','Virgo Elliptical','銀河',12.4963,8.0004,10.2,8.3,8.4],
+    [50,'いっかくじゅう座散開星団','Heart-Shaped Cluster','散開星団',7.0467,-8.3333,16,16,5.9],
+    [51,'子持ち銀河','Whirlpool Galaxy','銀河',13.4980,47.1953,11.2,6.9,8.4],
+    [52,'カシオペヤ座散開星団','Scorpion Cluster','散開星団',23.4133,61.5833,13,13,7.3],
+    [53,'かみのけ座球状星団','Coma Globular','球状星団',13.2153,18.1682,13,13,7.6],
+    [54,'いて座球状星団','Sagittarius Globular','球状星団',18.9176,-30.4799,12,12,7.6],
+    [55,'いて座球状星団','Specter Cluster','球状星団',19.6666,-30.9648,19,19,6.3],
+    [56,'こと座球状星団','Lyra Globular','球状星団',19.2765,30.1835,8.8,8.8,8.3],
+    [57,'リング星雲','Ring Nebula','惑星状星雲',18.8931,33.0291,1.4,1.0,8.8],
+    [58,'おとめ座棒渦巻銀河','Virgo Barred Spiral','銀河',12.6287,11.8181,5.9,4.7,9.7],
+    [59,'おとめ座楕円銀河','Virgo Elliptical','銀河',12.7006,11.6469,5.4,3.7,9.6],
+    [60,'おとめ座楕円銀河','Virgo Elliptical','銀河',12.7278,11.5526,7.4,6.0,8.8],
+    [61,'おとめ座渦巻銀河','Swelling Spiral','銀河',12.3653,4.4738,6.5,5.8,9.7],
+    [62,'へびつかい座球状星団','Flickering Globular','球状星団',17.0202,-30.1137,15,15,6.5],
+    [63,'ひまわり銀河','Sunflower Galaxy','銀河',13.2637,42.0294,12.6,7.2,8.6],
+    [64,'黒眼銀河','Black Eye Galaxy','銀河',12.9455,21.6827,10.7,5.1,8.5],
+    [65,'しし座三つ子銀河','Leo Triplet','銀河',11.3155,13.0922,9.8,2.9,9.3],
+    [66,'しし座三つ子銀河','Leo Triplet','銀河',11.3375,12.9913,9.1,4.2,8.9],
+    [67,'かに座散開星団','King Cobra','散開星団',8.8550,11.8167,30,30,6.1],
+    [68,'うみへび座球状星団','Hydra Globular','球状星団',12.6578,-26.7441,11,11,7.8],
+    [69,'いて座球状星団','Sagittarius Globular','球状星団',18.5231,-32.3481,9.8,9.8,7.6],
+    [70,'いて座球状星団','Sagittarius Globular','球状星団',18.7205,-32.2921,8,8,7.9],
+    [71,'や座球状星団','Angelfish Cluster','球状星団',19.8963,18.7792,7.2,7.2,8.2],
+    [72,'みずがめ座球状星団','Aquarius Globular','球状星団',20.8910,-12.5373,6.6,6.6,9.3],
+    [73,'みずがめ座星群','Aquarius Asterism','星列',20.9817,-12.6333,2.8,2.8,9.0],
+    [74,'ファントム銀河','Phantom Galaxy','銀河',1.6116,15.7836,10.5,9.5,9.4],
+    [75,'いて座球状星団','Sagittarius Globular','球状星団',20.1013,-21.9223,6.8,6.8,8.5],
+    [76,'小亜鈴状星雲','Little Dumbbell','惑星状星雲',1.7055,51.5754,2.7,1.8,10.1],
+    [77,'くじら座渦巻銀河','Cetus A','銀河',2.7113,-0.0133,7.1,6.0,8.9],
+    [78,'オリオン座反射星雲','Casper Nebula','散光星雲',5.7795,0.0500,8,6,8.3],
+    [79,'うさぎ座球状星団','Lepus Globular','球状星団',5.4031,-24.5247,9.6,9.6,7.7],
+    [80,'さそり座球状星団','Scorpius Globular','球状星団',16.2840,-22.9761,10,10,7.3],
+    [81,'ボーデの銀河','Bode\'s Galaxy','銀河',9.9259,69.0653,26.9,14.1,6.9],
+    [82,'葉巻銀河','Cigar Galaxy','銀河',9.9312,69.6797,11.2,4.3,8.4],
+    [83,'南の回転花火銀河','Southern Pinwheel','銀河',13.6169,-29.8656,12.9,11.5,7.5],
+    [84,'おとめ座レンズ状銀河','Virgo Lenticular','銀河',12.4177,12.8870,6.5,5.6,9.1],
+    [85,'かみのけ座レンズ状銀河','Coma Lenticular','銀河',12.4233,18.1911,7.1,5.5,9.1],
+    [86,'おとめ座レンズ状銀河','Virgo Lenticular','銀河',12.4366,12.9462,8.9,5.8,8.9],
+    [87,'おとめ座A','Virgo A','銀河',12.5137,12.3911,8.3,6.6,8.6],
+    [88,'かみのけ座渦巻銀河','Coma Spiral','銀河',12.5331,14.4204,6.9,3.7,9.6],
+    [89,'おとめ座楕円銀河','Virgo Elliptical','銀河',12.5944,12.5563,5.1,4.7,9.8],
+    [90,'おとめ座渦巻銀河','Virgo Spiral','銀河',12.6139,13.1629,9.5,4.4,9.5],
+    [91,'かみのけ座棒渦巻銀河','Coma Barred','銀河',12.5907,14.4963,5.4,4.3,10.2],
+    [92,'ヘルクレス座球状星団','Hercules Globular','球状星団',17.2854,43.1359,14,14,6.4],
+    [93,'とも座散開星団','Critter Cluster','散開星団',7.7417,-23.8667,22,22,6.0],
+    [94,'りょうけん座渦巻銀河','Croc\'s Eye','銀河',12.8481,41.1202,11.2,9.1,8.2],
+    [95,'しし座棒渦巻銀河','Leo Barred','銀河',10.7327,11.7037,7.4,5.0,9.7],
+    [96,'しし座渦巻銀河','Leo Spiral','銀河',10.7794,11.8199,7.6,5.2,9.2],
+    [97,'ふくろう星雲','Owl Nebula','惑星状星雲',11.2466,55.0190,3.4,3.3,9.9],
+    [98,'かみのけ座渦巻銀河','Coma Spiral','銀河',12.2301,14.9005,9.8,2.8,10.1],
+    [99,'かみのけ座渦巻銀河','St. Catherine\'s','銀河',12.3138,14.4165,5.4,4.7,9.9],
+    [100,'かみのけ座渦巻銀河','Mirror Galaxy','銀河',12.3819,15.8223,7.4,6.3,9.3],
+    [101,'回転花火銀河','Pinwheel Galaxy','銀河',14.0535,54.3488,28.8,26.9,7.9],
+    [102,'紡錘銀河','Spindle Galaxy','銀河',15.1082,55.7633,6.5,3.1,9.9],
+    [103,'カシオペヤ座散開星団','Cass. Open','散開星団',1.5533,60.6500,6,6,7.4],
+    [104,'ソンブレロ銀河','Sombrero Galaxy','銀河',12.6665,-11.6231,8.7,3.5,8.0],
+    [105,'しし座楕円銀河','Leo Elliptical','銀河',10.7971,12.5816,5.4,4.8,9.3],
+    [106,'りょうけん座渦巻銀河','CVn Spiral','銀河',12.3160,47.3037,18.6,7.2,8.4],
+    [107,'へびつかい座球状星団','Crucifix Cluster','球状星団',16.5422,-13.0538,13,13,7.9],
+    [108,'サーフボード銀河','Surfboard Galaxy','銀河',11.1919,55.6741,8.7,2.2,10.0],
+    [109,'おおぐま座棒渦巻銀河','Vacuum Cleaner','銀河',11.9600,53.3745,7.6,4.7,9.8],
+    [110,'アンドロメダ伴銀河','Edward Young','銀河',0.6728,41.6854,21.9,11.0,8.5]
+];
+
+const MESSIER = MESSIER_RAW.map(r => ({
+    num: r[0], id: `M${r[0]}`, jp: r[1], en: r[2], type: r[3],
+    raH: r[4], raDeg: r[4] * 15, dec: r[5], maj: r[6], min: r[7], mag: r[8]
+}));
+
+const FIRST_STARS = [
+    ['シリウス',101.287,-16.716,-1.46,'#dbeafe'],['カノープス',95.988,-52.696,-0.74,'#fef9c3'],
+    ['アークトゥルス',213.915,19.182,-0.05,'#fdba74'],['ベガ',279.235,38.784,0.03,'#dbeafe'],
+    ['カペラ',79.172,45.998,0.08,'#fef08a'],['リゲル',78.634,-8.202,0.13,'#bfdbfe'],
+    ['プロキオン',114.825,5.225,0.34,'#fef9c3'],['アケルナル',24.429,-57.237,0.46,'#bfdbfe'],
+    ['ベテルギウス',88.793,7.407,0.50,'#fca5a5'],['ハダル',210.956,-60.373,0.61,'#bfdbfe'],
+    ['アルタイル',297.696,8.868,0.76,'#f8fafc'],['アクルックス',186.650,-63.099,0.77,'#bfdbfe'],
+    ['アルデバラン',68.980,16.509,0.86,'#fdba74'],['スピカ',201.298,-11.161,0.97,'#bfdbfe'],
+    ['アンタレス',247.352,-26.432,0.96,'#f87171'],['ポルックス',116.329,28.026,1.14,'#fed7aa'],
+    ['フォーマルハウト',344.413,-29.622,1.16,'#f8fafc'],['デネブ',310.358,45.280,1.25,'#e0f2fe'],
+    ['ミモザ',191.930,-59.689,1.25,'#bfdbfe'],['レグルス',152.093,11.967,1.35,'#bfdbfe'],
+    ['アダーラ',104.656,-28.972,1.50,'#bfdbfe']
+];
+
+const PREFS = [
+    ['北海道',43.06,141.35],['青森県',40.82,140.74],['岩手県',39.70,141.15],['宮城県',38.27,140.87],
+    ['秋田県',39.72,140.10],['山形県',38.24,140.36],['福島県',37.75,140.47],['茨城県',36.34,140.45],
+    ['栃木県',36.57,139.88],['群馬県',36.39,139.06],['埼玉県',35.86,139.65],['千葉県',35.61,140.12],
+    ['東京都',35.69,139.69],['神奈川県',35.45,139.64],['新潟県',37.90,139.02],['富山県',36.70,137.21],
+    ['石川県',36.59,136.63],['福井県',36.07,136.22],['山梨県',35.66,138.57],['長野県',36.65,138.18],
+    ['岐阜県',35.39,136.72],['静岡県',34.98,138.38],['愛知県',35.18,136.91],['三重県',34.73,136.51],
+    ['滋賀県',35.00,135.87],['京都府',35.02,135.76],['大阪府',34.69,135.52],['兵庫県',34.69,135.18],
+    ['奈良県',34.69,135.83],['和歌山県',34.23,135.17],['鳥取県',35.50,134.24],['島根県',35.47,133.05],
+    ['岡山県',34.66,133.93],['広島県',34.40,132.46],['山口県',34.19,131.47],['徳島県',34.07,134.56],
+    ['香川県',34.34,134.04],['愛媛県',33.84,132.77],['高知県',33.56,133.53],['福岡県',33.61,130.42],
+    ['佐賀県',33.25,130.30],['長崎県',32.74,129.87],['熊本県',32.79,130.74],['大分県',33.24,131.61],
+    ['宮崎県',31.91,131.42],['鹿児島県',31.56,130.56],['沖縄県',26.21,127.68]
+];
+
+const SENSORS = {
+    imx585: { name: 'IMX585', w: 11.14, h: 6.26 },
+    '1_2_8': { name: '1/2.8型', w: 5.57, h: 3.13 }
+};
+
+const LS_SETTINGS = 'rost_settings_v3';
+const IDB_NAME = 'ROST_AstroDB';
+
+const state = {
+    view: 'home',
+    curNum: 42,
+    zoom: 1,
+    ox: 0, oy: 0,
+    skyRa: null, skyDec: null,
+    rate: 1,
+    synOpen: false,
+    night: false,
+    skyImg: null,
+    skyImgUrl: '',
+    skyImgLoaded: false,
+    handlePos: { x: 0, y: 0 },
+    dragMode: null,
+    dragStart: { x: 0, y: 0, ox: 0, oy: 0 },
+    sortMode: 'ai',
+    compassHits: [],
+    topPickNum: 42,
+    db: null,
+    records: [],
+    covers: {},
+    calY: new Date().getFullYear(),
+    calM: new Date().getMonth(),
+    selDate: '',
+    calSub: 'cal',
+    cmpTag: '',
+    cmpMode: 'side',
+    cmpA: null, cmpB: null,
+    sliderPct: 50,
+    modalTags: [],
+    modalImg: '',
+    catStatus: 'all',
+    catModalNum: null
+};
+
+const $ = id => document.getElementById(id);
+
+function toast(msg) {
+    const el = document.createElement('div');
+    el.className = 'toast-msg';
+    el.textContent = msg;
+    $('toastContainer').appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+}
+
+function fmtDate(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function fmtRaDec(raDeg, dec) {
+    const rh = raDeg / 15;
+    const h = Math.floor(rh);
+    const m = Math.floor((rh - h) * 60);
+    const sgn = dec >= 0 ? '+' : '-';
+    const ad = Math.abs(dec);
+    const d = Math.floor(ad);
+    const dm = Math.floor((ad - d) * 60);
+    return `${String(h).padStart(2,'0')}h${String(m).padStart(2,'0')}m / ${sgn}${String(d).padStart(2,'0')}°${String(dm).padStart(2,'0')}′`;
+}
+
+/* =====================================================================
+   2. IndexedDB（撮影記録 & 図鑑表紙永続化）
+   ===================================================================== */
+function openDB() {
+    return new Promise((res, rej) => {
+        const req = indexedDB.open(IDB_NAME, 2);
+        req.onupgradeneeded = e => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('records')) db.createObjectStore('records', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('covers')) db.createObjectStore('covers', { keyPath: 'key' });
+        };
+        req.onsuccess = e => { state.db = e.target.result; res(state.db); };
+        req.onerror = e => rej(e.target.error);
+    });
+}
+function dbAll(store) {
+    return new Promise((res, rej) => {
+        if (!state.db) return res([]);
+        const req = state.db.transaction(store, 'readonly').objectStore(store).getAll();
+        req.onsuccess = () => res(req.result || []);
+        req.onerror = () => rej(req.error);
+    });
+}
+function dbPut(store, val) {
+    return new Promise((res, rej) => {
+        if (!state.db) return rej(new Error('DB'));
+        const tx = state.db.transaction(store, 'readwrite');
+        tx.objectStore(store).put(val);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+    });
+}
+function dbDel(store, key) {
+    return new Promise((res, rej) => {
+        if (!state.db) return rej(new Error('DB'));
+        const tx = state.db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(key);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+    });
+}
+async function reloadDB() {
+    const recs = await dbAll('records').catch(() => []);
+    state.records = recs.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.ts || 0) - (a.ts || 0));
+    const covs = await dbAll('covers').catch(() => []);
+    state.covers = {};
+    covs.forEach(c => { state.covers[c.key] = c.recordId; });
+    updateHome();
+    if (state.view === 'calendar') {
+        renderCalendar();
+        renderDayList();
+        if (state.calSub === 'cmp') renderCompare();
+    }
+    if (state.view === 'catalog') renderCatalog();
+}
+
+function compressImage(file, maxSide = 1280, q = 0.84) {
+    return new Promise((res, rej) => {
+        const rd = new FileReader();
+        rd.onload = e => {
+            const im = new Image();
+            im.onload = () => {
+                let w = im.width, h = im.height;
+                if (Math.max(w, h) > maxSide) {
+                    const r = maxSide / Math.max(w, h);
+                    w = Math.round(w * r); h = Math.round(h * r);
+                }
+                const cv = document.createElement('canvas');
+                cv.width = w; cv.height = h;
+                cv.getContext('2d').drawImage(im, 0, 0, w, h);
+                res(cv.toDataURL('image/jpeg', q));
+            };
+            im.onerror = rej;
+            im.src = e.target.result;
+        };
+        rd.onerror = rej;
+        rd.readAsDataURL(file);
+    });
+}
+
+/* =====================================================================
+   3. 天文計算 & 背景アニメーション
+   ===================================================================== */
+function getMoonInfo(d) {
+    const jd = d.getTime() / 86400000 + 2440587.5;
+    const syn = 29.53058867;
+    let age = (jd - 2451550.26) % syn;
+    if (age < 0) age += syn;
+    const ph = age / syn;
+    const illum = Math.round(((1 - Math.cos(ph * Math.PI * 2)) / 2) * 100);
+    let name = '新月期', advice = '月明かり最小。星雲・銀河の長時間露光に最適です。';
+    if (age >= 2 && age < 6.5) { name = '三日月'; advice = '宵に沈むため深夜は暗い空で撮影できます。'; }
+    else if (age >= 6.5 && age < 9.5) { name = '上弦'; advice = '深夜以降は暗夜タイムが確保できます。'; }
+    else if (age >= 9.5 && age < 13.5) { name = '満月前'; advice = '星団やHαナローバンド向け。'; }
+    else if (age >= 13.5 && age < 16.5) { name = '満月期'; advice = '明るい散開星団や月面撮影向け。'; }
+    else if (age >= 16.5 && age < 21.5) { name = '居待月'; advice = '月の出前の宵の口が好条件です。'; }
+    else if (age >= 21.5 && age < 25) { name = '下弦'; advice = '前半夜が暗く撮影好適です。'; }
+    else if (age >= 25 && age < 27.7) { name = '有明月'; advice = '一晩中暗い空！絶好の撮影夜。'; }
+    return { age, ph, illum, name, advice };
+}
+
+function moonSvg(ph, sz = 36) {
+    const r = sz * 0.42, c = sz / 2;
+    const lit = state.night ? '#ef4444' : '#f8fafc';
+    const dark = state.night ? '#1a0303' : '#0f172a';
+    const st = state.night ? '#991b1b' : '#475569';
+    if (ph < 0.03 || ph > 0.97) return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><circle cx="${c}" cy="${c}" r="${r}" fill="${dark}" stroke="${st}" stroke-width="1.2"/></svg>`;
+    if (Math.abs(ph - 0.5) < 0.03) return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><circle cx="${c}" cy="${c}" r="${r}" fill="${lit}" stroke="${st}" stroke-width="1"/></svg>`;
+    const wx = ph < 0.5, rx = Math.abs(Math.cos(ph * Math.PI * 2)) * r;
+    const so = wx ? 1 : 0, si = (ph < 0.25 || (ph > 0.5 && ph < 0.75)) ? (wx ? 0 : 1) : (wx ? 1 : 0);
+    return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><circle cx="${c}" cy="${c}" r="${r}" fill="${dark}" stroke="${st}" stroke-width="1"/><path d="M ${c} ${c-r} A ${r} ${r} 0 0 ${so} ${c} ${c+r} A ${rx.toFixed(2)} ${r} 0 0 ${si} ${c} ${c-r} Z" fill="${lit}"/></svg>`;
+}
+
+function getObsUTC() {
+    const d = $('obsDateInput').value, t = $('obsTimeInput').value || '21:00';
+    if (!d) return new Date();
+    const [y, m, day] = d.split('-').map(Number);
+    const [hh, mm] = t.split(':').map(Number);
+    return new Date(Date.UTC(y, m - 1, day, hh - 9, mm, 0));
+}
+function getLST(utc, lon) {
+    const jd = utc.getTime() / 86400000 + 2440587.5;
+    let gmst = (280.46061837 + 360.98564736629 * (jd - 2451545.0)) % 360;
+    if (gmst < 0) gmst += 360;
+    let lst = (gmst + lon) % 360;
+    return lst < 0 ? lst + 360 : lst;
+}
+function altAz(raDeg, decDeg, latDeg, lstDeg) {
+    const rad = Math.PI / 180;
+    const ha = (lstDeg - raDeg) * rad, dec = decDeg * rad, lat = latDeg * rad;
+    const sinAlt = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(ha);
+    const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt))) / rad;
+    const az = (Math.atan2(-Math.cos(dec) * Math.sin(ha), Math.sin(dec) * Math.cos(lat) - Math.cos(dec) * Math.sin(lat) * Math.cos(ha)) / rad + 360) % 360;
+    return { alt, az };
+}
+function dirJp(az) {
+    const a = ['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'];
+    return a[Math.round((az % 360) / 22.5) % 16];
+}
+function inAzRange(az, s, e) {
+    if ((s === 0 && e === 360) || s === e) return true;
+    const a = ((az % 360) + 360) % 360;
+    return s < e ? (a >= s && a <= e) : (a >= s || a <= e);
+}
+function curPref() {
+    return PREFS[parseInt($('prefSelect').value, 10)] || PREFS[37];
+}
+
+function initBg() {
+    const cv = $('spaceBgCanvas'), cx = cv.getContext('2d');
+    let stars = [], t = 0;
+    const resize = () => {
+        cv.width = window.innerWidth; cv.height = window.innerHeight;
+        stars = Array.from({ length: Math.min(110, Math.floor((cv.width * cv.height) / 11000)) }, () => ({
+            x: Math.random() * cv.width, y: Math.random() * cv.height, r: Math.random() * 1.2 + 0.3, p: Math.random() * 6.28, s: Math.random() * 0.015 + 0.005
+        }));
+    };
+    resize(); window.addEventListener('resize', resize);
+    const loop = () => {
+        t += 0.008;
+        cx.clearRect(0, 0, cv.width, cv.height);
+        const aura = cx.createRadialGradient(cv.width * 0.5, cv.height * 0.16, 10, cv.width * 0.5, cv.height * 0.16, Math.max(cv.width, cv.height) * 0.42);
+        const p = 0.85 + 0.15 * Math.sin(t);
+        aura.addColorStop(0, state.night ? `rgba(185,28,28,${0.14 * p})` : `rgba(225,29,72,${0.14 * p})`);
+        aura.addColorStop(1, 'rgba(0,0,0,0)');
+        cx.fillStyle = aura; cx.fillRect(0, 0, cv.width, cv.height);
+        stars.forEach(s => {
+            s.p += s.s;
+            const a = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(s.p));
+            cx.fillStyle = state.night ? `rgba(239,68,68,${a * 0.65})` : `rgba(226,232,240,${a})`;
+            cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, Math.PI * 2); cx.fill();
+        });
+        requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+}
+
+/* =====================================================================
+   4. タブ切り替え（表示直後にrAFでキャンバスリサイズ・再描画を保証）
+   ===================================================================== */
+function switchView(name) {
+    state.view = name;
+    document.querySelectorAll('.view-pane').forEach(p => p.classList.toggle('active', p.id === `view-${name}`));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
+    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    if (name === 'framing') {
+        requestAnimationFrame(() => {
+            resizeFovCanvas();
+            fetchSkyAndDraw();
+        });
+    } else if (name === 'targets') {
+        requestAnimationFrame(() => {
+            resizeCompass();
+            updateTargets();
+        });
+    } else if (name === 'calendar') {
+        renderCalendar();
+        renderDayList();
+        if (state.calSub === 'cmp') renderCompare();
+    } else if (name === 'catalog') {
+        renderCatalog();
+    } else if (name === 'home') {
+        updateHome();
+    }
+}
+
+/* =====================================================================
+   5. 構図シミュレーター (FRAMING)
+   ===================================================================== */
+function curObj() { return MESSIER.find(m => m.num === state.curNum) || MESSIER[41]; }
+function fovDeg(mm, fl) { return (mm > 0 && fl > 0) ? 2 * Math.atan(mm / (2 * fl)) * 180 / Math.PI : 0; }
+function camFov() {
+    const fl = Math.max(1, parseFloat($('flInput').value) || 400);
+    const sw = Math.max(0.1, parseFloat($('sensorW').value) || 11.14);
+    const sh = Math.max(0.1, parseFloat($('sensorH').value) || 6.26);
+    return { w: fovDeg(sw, fl) * 60, h: fovDeg(sh, fl) * 60, d: fovDeg(Math.hypot(sw, sh), fl) * 60 };
+}
+function viewArcmin() {
+    return Math.max(curObj().maj * 3, 30) * state.zoom;
+}
+
+function updateLcd() {
+    const obj = curObj();
+    const rot = Math.round(parseFloat($('rotInput').value) || 0);
+    const baseRa = state.skyRa !== null ? state.skyRa : obj.raDeg;
+    const baseDec = state.skyDec !== null ? state.skyDec : obj.dec;
+    const cosD = Math.max(0.1, Math.cos(baseDec * Math.PI / 180));
+    const ra = (baseRa - (state.ox / 60) / cosD + 360) % 360;
+    const dec = Math.max(-89.9, Math.min(89.9, baseDec + state.oy / 60));
+    const sx = state.ox >= 0 ? '+' : '', sy = state.oy >= 0 ? '+' : '';
+    const txt = `ΔX:${sx}${state.ox.toFixed(1)}′  ΔY:${sy}${state.oy.toFixed(1)}′`;
+    $('synscanMiniOffset').textContent = txt;
+    $('lcdOffset').textContent = txt;
+    $('lcdTarget').textContent = `${obj.id}`;
+    $('lcdRot').textContent = `${rot}°`;
+    $('lcdCenter').textContent = fmtRaDec(ra, dec);
+}
+
+function selectObj(num, resetZoom = true) {
+    const t = MESSIER.find(m => m.num === num);
+    if (!t) return;
+    state.curNum = t.num;
+    state.ox = 0; state.oy = 0;
+    state.skyRa = null; state.skyDec = null;
+    if (resetZoom) {
+        state.zoom = 1;
+        document.querySelectorAll('.zoom-btn').forEach(b => b.classList.toggle('btn-active', parseFloat(b.dataset.zoom) === 1));
+    }
+    if ($('typeFilterSelect').value !== 'all') { $('typeFilterSelect').value = 'all'; fillMessierSel(); }
+    $('messierSelect').value = String(t.num);
+    updateLcd();
+    fetchSkyAndDraw();
+}
+
+function fillMessierSel() {
+    const f = $('typeFilterSelect').value;
+    const sel = $('messierSelect');
+    sel.innerHTML = '';
+    MESSIER.filter(m => f === 'all' ? true : f === '星列' ? m.type === '星列' : m.type === f).forEach(m => {
+        const o = document.createElement('option');
+        o.value = m.num;
+        o.textContent = `${m.id} ${m.jp} (${m.mag.toFixed(1)}等)`;
+        sel.appendChild(o);
+    });
+    sel.value = String(state.curNum);
+}
+
+function doSearch(raw) {
+    const q = raw.trim();
+    const msg = $('searchMsg'), cand = $('searchCandidates');
+    msg.classList.add('hidden'); cand.classList.add('hidden'); cand.innerHTML = '';
+    if (!q) { msg.textContent = '番号（例: 42, M81）か天体名を入力してください'; msg.classList.remove('hidden'); return; }
+    const norm = q.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).toUpperCase();
+    const nm = norm.match(/^M?\s*(\d{1,3})$/);
+    if (nm) {
+        const n = parseInt(nm[1], 10);
+        if (n >= 1 && n <= 110) { selectObj(n, true); return; }
+        msg.textContent = `M${n} は範囲外です（M1〜M110）`; msg.classList.remove('hidden'); return;
+    }
+    const low = q.toLowerCase();
+    const hits = MESSIER.filter(m => m.id.toLowerCase().includes(low) || m.jp.toLowerCase().includes(low) || m.en.toLowerCase().includes(low) || m.type.toLowerCase().includes(low));
+    if (!hits.length) { msg.textContent = `「${q}」に一致する天体がありません`; msg.classList.remove('hidden'); return; }
+    if (hits.length === 1) { selectObj(hits[0].num, true); return; }
+    msg.textContent = `${hits.length}件ヒット：`; msg.classList.remove('hidden');
+    hits.forEach(m => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'candidate-chip';
+        b.textContent = `${m.id} ${m.jp}`;
+        b.addEventListener('click', () => { selectObj(m.num, true); cand.classList.add('hidden'); msg.classList.add('hidden'); });
+        cand.appendChild(b);
+    });
+    cand.classList.remove('hidden');
+}
+
+function fetchSkyAndDraw() {
+    const obj = curObj();
+    const survey = $('surveySelect').value;
+    const arc = viewArcmin();
+    const fDeg = arc / 60;
+    const ra = state.skyRa !== null ? state.skyRa : obj.raDeg;
+    const dec = state.skyDec !== null ? state.skyDec : obj.dec;
+
+    $('targetTitle').textContent = `${obj.id} ${obj.jp}`;
+    $('targetEnName').textContent = obj.en;
+    $('targetTypeBadge').textContent = obj.type;
+    $('targetMagBadge').textContent = `${obj.mag.toFixed(1)}等`;
+    $('targetSizeBadge').textContent = `${obj.maj}′×${obj.min}′`;
+    updateLcd();
+
+    const pref = curPref();
+    const aa = altAz(obj.raDeg, obj.dec, pref[1], getLST(getObsUTC(), pref[2]));
+    $('fovInfoAltAz').textContent = aa.alt < 0 ? `地平線下(${aa.alt.toFixed(0)}°)` : `高度${aa.alt.toFixed(0)}°/${dirJp(aa.az)}`;
+
+    if (survey === 'offline') {
+        state.skyImgLoaded = false; state.skyImgUrl = '';
+        $('skyLoading').classList.add('hidden');
+        $('skyStatusBadge').textContent = 'オフライン描画';
+        drawFov();
+        return;
+    }
+
+    const url = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=${encodeURIComponent(survey)}&ra=${ra.toFixed(5)}&dec=${dec.toFixed(5)}&fov=${fDeg.toFixed(5)}&width=800&height=800&projection=TAN&format=jpg`;
+    if (url === state.skyImgUrl && state.skyImgLoaded) {
+        drawFov(); return;
+    }
+    state.skyImgUrl = url;
+    state.skyImgLoaded = false;
+    $('skyLoading').classList.remove('hidden');
+    $('skyStatusBadge').textContent = '実写取得中...';
+
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => {
+        if (state.skyImgUrl !== url) return;
+        state.skyImg = im;
+        state.skyImgLoaded = true;
+        $('skyLoading').classList.add('hidden');
+        $('skyStatusBadge').textContent = survey.split('/').slice(-2).join(' ');
+        drawFov();
+    };
+    im.onerror = () => {
+        if (state.skyImgUrl !== url) return;
+        state.skyImgLoaded = false;
+        $('skyLoading').classList.add('hidden');
+        $('skyStatusBadge').textContent = '簡易描画(オフライン)';
+        drawFov();
+    };
+    im.src = url;
+    drawFov();
+}
+
+function resizeFovCanvas() {
+    const wrap = $('skyCanvasWrap'), cv = $('fovCanvas');
+    const r = wrap.getBoundingClientRect();
+    const size = Math.max(280, Math.floor(r.width));
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = size * dpr;
+    cv.height = size * dpr;
+    cv.style.width = `${size}px`;
+    cv.style.height = `${size}px`;
+    const cx = cv.getContext('2d');
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawFov();
+}
+
+function drawFov() {
+    const cv = $('fovCanvas');
+    const dpr = window.devicePixelRatio || 1;
+    const size = cv.width / dpr;
+    if (!size || size < 10) return;
+    const g = cv.getContext('2d');
+    const cx = size / 2, cy = size / 2;
+    const arc = viewArcmin();
+    const ppa = size / arc;
+    const obj = curObj();
+    const fov = camFov();
+    const rot = parseFloat($('rotInput').value) || 0;
+    const rad = rot * Math.PI / 180;
+
+    $('fovInfoHV').textContent = `${(fov.w/60).toFixed(2)}°×${(fov.h/60).toFixed(2)}°`;
+    $('fovInfoD').textContent = `${(fov.d/60).toFixed(2)}°`;
+    const fitPct = Math.round(Math.max(obj.maj / Math.max(fov.w, fov.h), obj.min / Math.min(fov.w, fov.h)) * 100);
+    $('fovInfoRatio').textContent = `約 ${fitPct}%`;
+
+    g.clearRect(0, 0, size, size);
+
+    // 1. 背景（実写または簡易シミュレーション）
+    if (state.skyImgLoaded && state.skyImg && $('surveySelect').value !== 'offline') {
+        g.save();
+        if (state.night) g.filter = 'sepia(1) hue-rotate(-52deg) saturate(4.2) brightness(0.45) contrast(1.25)';
+        g.drawImage(state.skyImg, 0, 0, size, size);
+        g.restore();
+    } else {
+        const bg = g.createRadialGradient(cx, cy, size * 0.04, cx, cy, size * 0.72);
+        bg.addColorStop(0, state.night ? '#160303' : '#0f1629');
+        bg.addColorStop(1, state.night ? '#040000' : '#04050a');
+        g.fillStyle = bg; g.fillRect(0, 0, size, size);
+        let s = (obj.num * 97 + 13) % 2147483647;
+        const rnd = () => { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; };
+        for (let i = 0; i < 190; i++) {
+            const x = rnd() * size, y = rnd() * size, r = rnd() * 1.4 + 0.3, a = rnd() * 0.7 + 0.2;
+            g.fillStyle = state.night ? `rgba(239,68,68,${a*0.75})` : `rgba(241,245,249,${a})`;
+            g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+        }
+        // 天体の簡易発光描画
+        const rMaj = Math.max(8, (obj.maj * ppa) / 2), rMin = Math.max(6, (obj.min * ppa) / 2);
+        g.save(); g.translate(cx, cy); g.scale(1, rMin / rMaj);
+        const ng = g.createRadialGradient(0, 0, rMaj * 0.05, 0, 0, rMaj);
+        ng.addColorStop(0, state.night ? 'rgba(255,90,90,0.8)' : (obj.type.includes('星雲') ? 'rgba(251,113,133,0.78)' : 'rgba(255,248,220,0.85)'));
+        ng.addColorStop(0.55, state.night ? 'rgba(180,25,25,0.3)' : (obj.type.includes('星雲') ? 'rgba(225,29,72,0.28)' : 'rgba(56,189,248,0.24)'));
+        ng.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = ng; g.beginPath(); g.arc(0, 0, rMaj, 0, Math.PI * 2); g.fill();
+        g.restore();
+    }
+
+    // 2. スケールグリッド
+    const step = arc > 300 ? 60 : arc > 120 ? 30 : arc > 50 ? 15 : 10;
+    const half = Math.floor((arc / 2) / step);
+    g.strokeStyle = state.night ? 'rgba(180,40,40,0.22)' : 'rgba(203,213,225,0.14)';
+    g.lineWidth = 1;
+    for (let i = -half; i <= half; i++) {
+        const off = i * step * ppa;
+        g.beginPath(); g.moveTo(cx + off, 0); g.lineTo(cx + off, size); g.stroke();
+        g.beginPath(); g.moveTo(0, cy + off); g.lineTo(size, cy + off); g.stroke();
+    }
+
+    // 3. 満月比較円 (30′)
+    if ($('chkMoon').checked) {
+        const mr = (30 * ppa) / 2;
+        const mx = size - 14 - Math.min(mr, size * 0.22), my = size - 14 - Math.min(mr, size * 0.22);
+        g.save(); g.setLineDash([4, 4]);
+        g.strokeStyle = state.night ? 'rgba(239,68,68,0.7)' : 'rgba(226,232,240,0.68)';
+        g.lineWidth = 1.2; g.beginPath(); g.arc(mx, my, mr, 0, Math.PI * 2); g.stroke();
+        g.setLineDash([]);
+        if (mr > 18) { g.fillStyle = g.strokeStyle; g.font = '600 10px sans-serif'; g.textAlign = 'center'; g.fillText('満月30′', mx, my + 3); }
+        g.restore();
+    }
+
+    // 4. スケールバー
+    const bPx = step * ppa;
+    g.strokeStyle = state.night ? '#f87171' : '#f1f5f9'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(14, size - 16); g.lineTo(14 + bPx, size - 16); g.stroke();
+    g.fillStyle = g.strokeStyle; g.font = '600 10px monospace'; g.textAlign = 'center';
+    g.fillText(`${step}′`, 14 + bPx / 2, size - 22);
+
+    // 5. カメラ構図枠（移動オフセット＋回転）
+    const fx = cx + state.ox * ppa, fy = cy - state.oy * ppa;
+    const rw = fov.w * ppa, rh = fov.h * ppa;
+    g.save();
+    g.translate(fx, fy);
+    g.rotate(rad);
+
+    g.fillStyle = state.dragMode ? 'rgba(225,29,72,0.18)' : 'rgba(225,29,72,0.09)';
+    g.fillRect(-rw / 2, -rh / 2, rw, rh);
+
+    if ($('chkThirds').checked && rw > 34 && rh > 24) {
+        g.strokeStyle = 'rgba(255,140,165,0.38)'; g.lineWidth = 1; g.setLineDash([3, 3]);
+        g.beginPath();
+        g.moveTo(-rw/6,-rh/2); g.lineTo(-rw/6,rh/2); g.moveTo(rw/6,-rh/2); g.lineTo(rw/6,rh/2);
+        g.moveTo(-rw/2,-rh/6); g.lineTo(rw/2,-rh/6); g.moveTo(-rw/2,rh/6); g.lineTo(rw/2,rh/6);
+        g.stroke(); g.setLineDash([]);
+    }
+
+    g.strokeStyle = '#f43f5e'; g.lineWidth = 2.4;
+    g.shadowColor = 'rgba(244,63,94,0.7)'; g.shadowBlur = 7;
+    g.strokeRect(-rw / 2, -rh / 2, rw, rh);
+    g.shadowBlur = 0;
+
+    // 中心クロスヘア
+    g.strokeStyle = 'rgba(255,130,155,0.9)'; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(-7, 0); g.lineTo(7, 0); g.moveTo(0, -7); g.lineTo(0, 7); g.stroke();
+
+    // 回転ハンドル
+    const hd = Math.min(rh / 2 + 22, size * 0.44);
+    g.strokeStyle = '#fb7185'; g.lineWidth = 1.8;
+    g.beginPath(); g.moveTo(0, -Math.min(rh / 2, size * 0.42)); g.lineTo(0, -hd); g.stroke();
+    g.beginPath(); g.arc(0, -hd, state.dragMode === 'rot' ? 10 : 8, 0, Math.PI * 2);
+    g.fillStyle = state.dragMode === 'rot' ? '#fb7185' : '#e11d48'; g.fill();
+    g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
+    g.restore();
+
+    state.handlePos = { x: fx + Math.sin(rad) * hd, y: fy - Math.cos(rad) * hd };
+}
+
+function setRot(deg) {
+    let n = Math.round(deg) % 360;
+    if (n < 0) n += 360;
+    $('rotInput').value = n; $('rotSlider').value = n;
+    updateLcd(); drawFov();
+}
+
+function setupFovDrag() {
+    const cv = $('fovCanvas');
+    const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, sz: r.width }; };
+    cv.addEventListener('pointerdown', e => {
+        const p = pt(e);
+        if (Math.hypot(p.x - state.handlePos.x, p.y - state.handlePos.y) <= 28) {
+            state.dragMode = 'rot'; cv.setPointerCapture(e.pointerId); return;
+        }
+        const ppa = p.sz / viewArcmin();
+        const fx = p.sz / 2 + state.ox * ppa, fy = p.sz / 2 - state.oy * ppa;
+        const rad = -(parseFloat($('rotInput').value) || 0) * Math.PI / 180;
+        const dx = p.x - fx, dy = p.y - fy;
+        const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
+        const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+        const fv = camFov();
+        if (Math.abs(lx) <= (fv.w * ppa) / 2 + 10 && Math.abs(ly) <= (fv.h * ppa) / 2 + 10) {
+            state.dragMode = 'pan';
+            state.dragStart = { x: p.x, y: p.y, ox: state.ox, oy: state.oy };
+            cv.setPointerCapture(e.pointerId);
+        }
+    });
+    cv.addEventListener('pointermove', e => {
+        if (!state.dragMode) return;
+        const p = pt(e), ppa = p.sz / viewArcmin();
+        if (state.dragMode === 'rot') {
+            const fx = p.sz / 2 + state.ox * ppa, fy = p.sz / 2 - state.oy * ppa;
+            setRot(Math.atan2(p.x - fx, -(p.y - fy)) * 180 / Math.PI);
+        } else {
+            const lim = viewArcmin() * 0.48;
+            state.ox = Math.max(-lim, Math.min(lim, state.dragStart.ox + (p.x - state.dragStart.x) / ppa));
+            state.oy = Math.max(-lim, Math.min(lim, state.dragStart.oy - (p.y - state.dragStart.y) / ppa));
+            updateLcd(); drawFov();
+        }
+    });
+    const end = e => { if (state.dragMode) { state.dragMode = null; try { cv.releasePointerCapture(e.pointerId); } catch (_) {} drawFov(); } };
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+}
+
+/* =====================================================================
+   6. おすすめ天体検索 (TARGETS) & ホーム更新
+   ===================================================================== */
+function aiEval(m, fv) {
+    const ratio = Math.max(m.maj / Math.max(fv.w, fv.h), m.min / Math.min(fv.w, fv.h));
+    const pct = Math.round(ratio * 100);
+    let fit = 0, why = '';
+    if (ratio >= 0.2 && ratio <= 0.72) { fit = 55 - Math.abs(ratio - 0.45) * 40; why = `視野の約${pct}%に最適`; }
+    else if (ratio > 0.72 && ratio <= 1.05) { fit = 36 - (ratio - 0.72) * 35; why = `大迫力(${pct}%)`; }
+    else if (ratio >= 0.1 && ratio < 0.2) { fit = 24 + (ratio - 0.1) * 180; why = `やや小ぶり(${pct}%)`; }
+    else { fit = Math.max(4, 22 - Math.abs(ratio - 0.5) * 10); why = ratio > 1 ? 'クローズアップ向け' : '広視野向け'; }
+    const altS = (m.alt >= 35 && m.alt <= 75) ? 25 : (m.alt > 75 ? 22 : (m.alt / 35) * 23);
+    const magS = Math.max(0, Math.min(16, (10.5 - m.mag) * 2.2));
+    return { score: Math.round(fit + altS + magS + (m.type.includes('星雲') || m.type === '銀河' ? 4 : 1.5)), pct, why };
+}
+
+function resizeCompass() {
+    const cv = $('compassCanvas');
+    const r = cv.parentElement.getBoundingClientRect();
+    const s = Math.max(240, Math.floor(r.width));
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = s * dpr; cv.height = s * dpr;
+    cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function updateTargets() {
+    const pref = curPref();
+    $('prefCoord').textContent = `北緯 ${pref[1].toFixed(2)}° / 東経 ${pref[2].toFixed(2)}°`;
+    const lst = getLST(getObsUTC(), pref[2]);
+    const minAlt = parseInt($('minAltSlider').value, 10) || 0;
+    const azS = parseInt($('azSSlider').value, 10) || 0;
+    const azE = parseInt($('azESlider').value, 10) || 360;
+    $('minAltVal').textContent = `${minAlt}° 以上`;
+    $('azSVal').textContent = `${azS}°`; $('azEVal').textContent = `${azE}°`;
+    $('azRangeText').textContent = (azS === 0 && azE === 360) ? '全天' : `${azS}°〜${azE}°`;
+
+    const fv = camFov();
+    const hits = [];
+    MESSIER.forEach(m => {
+        const aa = altAz(m.raDeg, m.dec, pref[1], lst);
+        if (aa.alt >= minAlt && inAzRange(aa.az, azS, azE)) {
+            const it = { ...m, alt: aa.alt, az: aa.az };
+            it.ai = aiEval(it, fv);
+            hits.push(it);
+        }
+    });
+    $('hitCountBadge').textContent = `${hits.length}件`;
+
+    // 方位磁針描画
+    const cv = $('compassCanvas'), g = cv.getContext('2d');
+    const sz = cv.width / (window.devicePixelRatio || 1);
+    if (sz > 10) {
+        const cx = sz / 2, cy = sz / 2, R = sz * 0.42, mir = $('chkMirror').checked;
+        const xy = (az, alt) => {
+            const r = R * (1 - Math.max(0, Math.min(90, alt)) / 90), rad = az * Math.PI / 180;
+            return { x: cx + Math.sin(rad) * r * (mir ? -1 : 1), y: cy - Math.cos(rad) * r };
+        };
+        g.clearRect(0, 0, sz, sz);
+        const bg = g.createRadialGradient(cx, cy, R * 0.05, cx, cy, R);
+        bg.addColorStop(0, state.night ? '#160303' : '#10182b'); bg.addColorStop(1, '#04050a');
+        g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fillStyle = bg; g.fill();
+
+        const rMin = R * (1 - minAlt / 90);
+        g.save(); g.beginPath();
+        if ((azS === 0 && azE === 360) || azS === azE) g.arc(cx, cy, rMin, 0, Math.PI * 2);
+        else {
+            g.moveTo(cx, cy);
+            const span = azS < azE ? (azE - azS) : (360 - azS + azE);
+            for (let a = 0; a <= span; a += 2) { const p = xy((azS + a) % 360, minAlt); g.lineTo(p.x, p.y); }
+            g.closePath();
+        }
+        g.fillStyle = 'rgba(225,29,72,0.18)'; g.fill();
+        g.strokeStyle = 'rgba(251,113,133,0.7)'; g.lineWidth = 1.3; g.stroke(); g.restore();
+
+        [0, 30, 60].forEach(alt => { g.beginPath(); g.arc(cx, cy, R * (1 - alt / 90), 0, Math.PI * 2); g.strokeStyle = alt === 0 ? '#475569' : 'rgba(148,163,184,0.22)'; g.lineWidth = alt === 0 ? 2 : 1; g.stroke(); });
+        [[0,'北N'],[90,'東E'],[180,'南S'],[270,'西W']].forEach(([az, l]) => {
+            const rad = az * Math.PI / 180;
+            g.fillStyle = az === 0 ? '#fb7185' : (state.night ? '#ef4444' : '#f1f5f9');
+            g.font = '700 12px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.fillText(l, cx + Math.sin(rad) * (R + 16) * (mir ? -1 : 1), cy - Math.cos(rad) * (R + 16));
+        });
+
+        state.compassHits = [];
+        hits.forEach(m => {
+            const p = xy(m.az, m.alt);
+            state.compassHits.push({ num: m.num, id: m.id, jp: m.jp, alt: m.alt, x: p.x, y: p.y });
+            g.beginPath(); g.arc(p.x, p.y, m.num === state.curNum ? 5.5 : 3.4, 0, Math.PI * 2);
+            g.fillStyle = m.num === state.curNum ? '#f43f5e' : (state.night ? '#dc2626' : '#34d399'); g.fill();
+        });
+
+        FIRST_STARS.forEach(([nm, ra, dec, mag, col]) => {
+            const aa = altAz(ra, dec, pref[1], lst);
+            if (aa.alt <= 0) return;
+            const p = xy(aa.az, aa.alt);
+            g.fillStyle = state.night ? '#ff6b6b' : col;
+            g.beginPath(); g.arc(p.x, p.y, mag < 0.2 ? 3.8 : 2.8, 0, Math.PI * 2); g.fill();
+            g.fillStyle = state.night ? '#ff8888' : '#fef08a';
+            g.font = '600 9.5px sans-serif'; g.textAlign = p.x > cx ? 'right' : 'left';
+            g.fillText(`★${nm}`, p.x > cx ? p.x - 5 : p.x + 5, p.y - 2);
+        });
+    }
+
+    // リスト描画
+    const box = $('targetsResultGrid'); box.innerHTML = '';
+    let list = [...hits];
+    if (state.sortMode === 'ai') list = list.sort((a, b) => b.ai.score - a.ai.score).slice(0, 10);
+    else if (state.sortMode === 'num') list.sort((a, b) => a.num - b.num);
+    else list.sort((a, b) => a.mag - b.mag);
+
+    list.forEach((m, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = `target-card${m.num === state.curNum ? ' selected' : ''}`;
+        b.innerHTML = `
+            <div class="flex justify-between items-center w-full gap-1">
+                <div>${state.sortMode === 'ai' ? `<span class="badge badge-rose">#${i+1} ${m.ai.score}点</span> ` : ''}<strong>${m.id}</strong> ${m.jp}</div>
+                <span class="badge badge-amber">${m.mag.toFixed(1)}等</span>
+            </div>
+            <div class="mono" style="font-size:0.7rem;color:var(--text-muted);">${m.type}・${m.maj}′×${m.min}′・<span style="color:var(--emerald);">高度${m.alt.toFixed(0)}°/${dirJp(m.az)}</span></div>
+            ${state.sortMode === 'ai' ? `<div style="font-size:0.7rem;color:var(--text-main);">AI判定: ${m.ai.why}（視野比${m.ai.pct}%）</div>` : ''}
+        `;
+        b.addEventListener('click', () => { selectObj(m.num, true); switchView('framing'); });
+        box.appendChild(b);
+    });
+    updateHome(hits);
+}
+
+function updateHome(cachedHits) {
+    const fv = camFov();
+    const sk = $('sensorPreset').value;
+    const sName = SENSORS[sk] ? SENSORS[sk].name : 'カスタム';
+    const fl = $('flInput').value || 400;
+    $('homeRigTitle').textContent = `${sName} + ${fl}mm`;
+    $('homeRigFov').textContent = `視野: ${(fv.w/60).toFixed(2)}° × ${(fv.h/60).toFixed(2)}°`;
+    $('targetsRigBadge').textContent = `${sName} / ${fl}mm`;
+
+    const now = new Date(), mn = getMoonInfo(now);
+    $('homeMoonDate').textContent = `${now.getMonth()+1}/${now.getDate()}`;
+    $('homeMoonSvg').innerHTML = moonSvg(mn.ph, 38);
+    $('homeMoonAge').textContent = `月齢 ${mn.age.toFixed(1)} (${mn.illum}%)`;
+    $('homeMoonName').textContent = mn.name;
+    $('homeMoonAdvice').textContent = mn.advice;
+
+    const pref = curPref();
+    $('homePrefBadge').textContent = pref[0];
+    let best = null;
+    if (cachedHits && cachedHits.length) best = [...cachedHits].sort((a, b) => b.ai.score - a.ai.score)[0];
+    else {
+        const lst = getLST(getObsUTC(), pref[2]);
+        MESSIER.forEach(m => {
+            const aa = altAz(m.raDeg, m.dec, pref[1], lst);
+            if (aa.alt >= 25) {
+                const it = { ...m, alt: aa.alt, az: aa.az };
+                it.ai = aiEval(it, fv);
+                if (!best || it.ai.score > best.ai.score) best = it;
+            }
+        });
+    }
+    if (best) {
+        state.topPickNum = best.num;
+        $('homeTopPickTitle').textContent = `${best.id} ${best.jp}`;
+        $('homeTopPickMeta').textContent = `高度${best.alt.toFixed(0)}°/${dirJp(best.az)} ・ 視野比${best.ai.pct}%`;
+    }
+
+    const done = getCapturedSet().size;
+    $('homeRecCount').textContent = `${state.records.length} 枚`;
+    $('homeCatText').textContent = `${done} / 110 (${((done/110)*100).toFixed(1)}%)`;
+    $('homeCatBar').style.width = `${(done/110)*100}%`;
+}
+
+function getCapturedSet() {
+    const s = new Set();
+    state.records.forEach(r => (r.tags || []).forEach(t => {
+        const m = t.toUpperCase().match(/^#M(\d{1,3})$/);
+        if (m) { const n = parseInt(m[1], 10); if (n >= 1 && n <= 110) s.add(n); }
+    }));
+    return s;
+}
+
+/* =====================================================================
+   7. カレンダー & ハッシュタグ比較 & 図鑑
+   ===================================================================== */
+function normTag(raw) {
+    let t = raw.trim().replace(/^#+/, '').replace(/\s+/g, '');
+    if (!t) return '';
+    if (/^[mM]\d{1,3}$/.test(t)) t = t.toUpperCase();
+    return `#${t}`;
+}
+
+function renderCalendar() {
+    const y = state.calY, m = state.calM;
+    $('calTitle').textContent = `${y}年 ${m + 1}月`;
+    const grid = $('calGrid'); grid.innerHTML = '';
+    ['日','月','火','水','木','金','土'].forEach(d => {
+        const el = document.createElement('div'); el.className = 'cal-dow'; el.textContent = d; grid.appendChild(el);
+    });
+    const byDate = {};
+    state.records.forEach(r => { (byDate[r.date] = byDate[r.date] || []).push(r); });
+    const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), today = fmtDate(new Date());
+    for (let i = 0; i < first; i++) grid.appendChild(document.createElement('div'));
+    for (let d = 1; d <= days; d++) {
+        const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const mn = getMoonInfo(new Date(y, m, d, 21, 0, 0));
+        const recs = byDate[ds] || [];
+        const cell = document.createElement('div');
+        cell.className = `cal-cell${(mn.age < 4 || mn.age > 25.5) ? ' good-night' : ''}${ds === today ? ' today' : ''}${ds === state.selDate ? ' selected' : ''}`;
+        cell.innerHTML = `
+            <div class="flex justify-between items-center w-full" style="padding:0 1px;">
+                <span class="mono" style="font-size:0.72rem;font-weight:700;color:var(--text-bright);">${d}</span>
+                ${recs.length ? `<span class="cal-count">${recs.length}</span>` : moonSvg(mn.ph, 14)}
+            </div>
+            ${recs.length && recs[0].img ? `<img src="${recs[0].img}" class="cal-thumb astro-img" alt="">` : ''}
+            ${recs.length ? `<div class="cal-tags-line">${(recs[0].tags||[]).slice(0,2).join(' ')}</div>` : ''}
+        `;
+        cell.addEventListener('click', () => { state.selDate = ds; renderCalendar(); renderDayList(); });
+        grid.appendChild(cell);
+    }
+}
+
+function renderDayList() {
+    const ds = state.selDate || fmtDate(new Date());
+    const [y, m, d] = ds.split('-').map(Number);
+    const mn = getMoonInfo(new Date(y, m - 1, d, 21, 0, 0));
+    $('selDateTitle').textContent = `${y}年${m}月${d}日`;
+    $('selDateMoon').textContent = `月齢 ${mn.age.toFixed(1)} (${mn.name}・${mn.illum}%)`;
+    const list = state.records.filter(r => r.date === ds);
+    const box = $('selDateList'); box.innerHTML = '';
+    if (!list.length) {
+        box.innerHTML = `<div style="text-align:center;padding:14px;color:var(--text-muted);font-size:0.76rem;">この日の記録はまだありません</div>`;
+        return;
+    }
+    list.forEach(r => {
+        const c = document.createElement('div'); c.className = 'rec-card';
+        c.innerHTML = `
+            ${r.img ? `<img src="${r.img}" class="rec-card-img astro-img" alt="">` : ''}
+            <div style="padding:9px;" class="flex flex-col gap-1">
+                <div class="flex justify-between items-center gap-1">
+                    <strong style="font-size:0.84rem;color:var(--text-bright);">${r.title || '無題'}</strong>
+                    <button type="button" class="btn btn-xs edit-btn">編集</button>
+                </div>
+                <div class="flex flex-wrap gap-1">${(r.tags||[]).map(t => `<button type="button" class="tag-chip jmp-tag" data-t="${t}">${t}</button>`).join('')}</div>
+                <div class="mono" style="font-size:0.68rem;color:var(--text-muted);">${r.rig||'-'} / ${r.exp||'-'}</div>
+                ${r.memo ? `<div style="font-size:0.72rem;">${r.memo}</div>` : ''}
+            </div>
+        `;
+        c.querySelector('.edit-btn').addEventListener('click', () => openRecModal(r));
+        c.querySelectorAll('.jmp-tag').forEach(b => b.addEventListener('click', () => { state.cmpTag = b.dataset.t; setCalSub('cmp'); }));
+        box.appendChild(c);
+    });
+}
+
+function setCalSub(sub) {
+    state.calSub = sub;
+    $('calSubTabBtn').classList.toggle('btn-active', sub === 'cal');
+    $('cmpSubTabBtn').classList.toggle('btn-active', sub === 'cmp');
+    $('calSubPane').classList.toggle('hidden', sub !== 'cal');
+    $('cmpSubPane').classList.toggle('hidden', sub !== 'cmp');
+    if (sub === 'cmp') renderCompare();
+}
+
+function renderCompare() {
+    const counts = {};
+    state.records.forEach(r => (r.tags || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; }));
+    const fq = ($('cmpTagFilter').value || '').trim().toLowerCase();
+    const tags = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).filter(t => !fq || t.toLowerCase().includes(fq));
+    const cloud = $('cmpTagCloud'); cloud.innerHTML = '';
+    if (!tags.length) {
+        cloud.innerHTML = `<span style="font-size:0.76rem;color:var(--text-muted);">タグ付きの記録がありません</span>`;
+        $('cmpStage').innerHTML = ''; $('cmpList').innerHTML = ''; return;
+    }
+    if (!state.cmpTag || !counts[state.cmpTag]) state.cmpTag = tags[0];
+    tags.forEach(t => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = `tag-chip${t === state.cmpTag ? ' active' : ''}`;
+        b.textContent = `${t} (${counts[t]})`;
+        b.addEventListener('click', () => { state.cmpTag = t; state.cmpA = null; state.cmpB = null; renderCompare(); });
+        cloud.appendChild(b);
+    });
+    const matched = state.records.filter(r => (r.tags || []).includes(state.cmpTag));
+    $('cmpHeading').textContent = `${state.cmpTag} (${matched.length}枚)`;
+    if (matched.length >= 1 && !matched.some(r => r.id === state.cmpA)) state.cmpA = matched[0].id;
+    if (matched.length >= 2 && !matched.some(r => r.id === state.cmpB)) state.cmpB = matched[1].id;
+    const ra = matched.find(r => r.id === state.cmpA), rb = matched.find(r => r.id === state.cmpB);
+    const stage = $('cmpStage');
+    if (ra && rb) {
+        if (state.cmpMode === 'side') {
+            stage.innerHTML = `<div class="side-by-side">${[['比較A',ra],['比較B',rb]].map(([l,r]) => `
+                <div class="sub-box flex flex-col gap-1">
+                    <div class="flex justify-between"><span class="badge badge-rose">${l}</span><span class="mono" style="font-size:0.7rem;color:var(--text-muted);">${r.date}</span></div>
+                    <img src="${r.img}" class="astro-img" style="width:100%;aspect-ratio:16/10;object-fit:contain;background:#02040a;border-radius:7px;" alt="">
+                    <strong style="font-size:0.82rem;">${r.title||'無題'}</strong>
+                    <div class="mono" style="font-size:0.68rem;color:var(--text-muted);">${(r.tags||[]).join(' ')}</div>
+                </div>`).join('')}</div>`;
+        } else {
+            stage.innerHTML = `<div class="sub-box flex flex-col gap-1">
+                <div class="flex justify-between mono" style="font-size:0.7rem;"><span style="color:var(--accent-soft);">◀ A: ${ra.date}</span><span style="color:var(--cyan);">B: ${rb.date} ▶</span></div>
+                <div id="cmpSliderWrap" class="slider-wrap">
+                    <img src="${rb.img}" class="astro-img" alt="B">
+                    <div id="cmpClip" class="slider-clip" style="clip-path:inset(0 ${100-state.sliderPct}% 0 0);"><img src="${ra.img}" class="astro-img" alt="A"></div>
+                    <div id="cmpLine" class="slider-line" style="left:${state.sliderPct}%;"><div class="slider-knob">◀▶</div></div>
+                </div></div>`;
+            const w = $('cmpSliderWrap');
+            let drag = false;
+            const mv = x => {
+                const rc = w.getBoundingClientRect();
+                state.sliderPct = Math.max(2, Math.min(98, ((x - rc.left) / rc.width) * 100));
+                $('cmpClip').style.clipPath = `inset(0 ${100 - state.sliderPct}% 0 0)`;
+                $('cmpLine').style.left = `${state.sliderPct}%`;
+            };
+            w.addEventListener('pointerdown', e => { drag = true; w.setPointerCapture(e.pointerId); mv(e.clientX); });
+            w.addEventListener('pointermove', e => { if (drag) mv(e.clientX); });
+            w.addEventListener('pointerup', () => { drag = false; });
+        }
+    } else {
+        stage.innerHTML = `<div class="sub-box" style="text-align:center;color:var(--text-muted);font-size:0.76rem;">2枚以上あると比較できます</div>`;
+    }
+    const list = $('cmpList'); list.innerHTML = '';
+    matched.forEach(r => {
+        const c = document.createElement('div'); c.className = 'rec-card';
+        c.innerHTML = `<img src="${r.img}" class="rec-card-img astro-img" alt="">
+            <div style="padding:8px;" class="flex flex-col gap-1">
+                <div class="flex justify-between"><strong style="font-size:0.8rem;">${r.title||'無題'}</strong><span class="mono" style="font-size:0.68rem;color:var(--text-muted);">${r.date}</span></div>
+                <div class="flex gap-1">
+                    <button type="button" class="btn btn-xs set-a ${state.cmpA===r.id?'btn-active':''}" style="flex:1;">A</button>
+                    <button type="button" class="btn btn-xs set-b ${state.cmpB===r.id?'btn-active':''}" style="flex:1;">B</button>
+                </div></div>`;
+        c.querySelector('.set-a').addEventListener('click', () => { state.cmpA = r.id; renderCompare(); });
+        c.querySelector('.set-b').addEventListener('click', () => { state.cmpB = r.id; renderCompare(); });
+        list.appendChild(c);
+    });
+}
+
+function renderCatalog() {
+    const done = getCapturedSet().size;
+    $('catProgText').textContent = `${done} / 110 (${((done/110)*100).toFixed(1)}%)`;
+    $('catProgBar').style.width = `${(done/110)*100}%`;
+    const tf = $('catTypeSel').value, q = ($('catSearch').value || '').trim().toLowerCase();
+    const grid = $('catalogGrid'); grid.innerHTML = '';
+    MESSIER.forEach(m => {
+        const recs = state.records.filter(r => (r.tags || []).some(t => t.toUpperCase() === `#M${m.num}`));
+        const ok = recs.length > 0;
+        if (state.catStatus === 'done' && !ok) return;
+        if (state.catStatus === 'todo' && ok) return;
+        if (tf !== 'all' && m.type !== tf) return;
+        if (q && !(m.id.toLowerCase().includes(q) || String(m.num) === q || m.jp.toLowerCase().includes(q))) return;
+        const covId = state.covers[`M${m.num}`];
+        const cov = recs.find(r => r.id === covId) || recs[0];
+        const card = document.createElement('button');
+        card.type = 'button'; card.className = `catalog-card${ok ? ' captured' : ''}`;
+        card.innerHTML = `
+            <div class="catalog-thumb">
+                ${cov && cov.img ? `<img src="${cov.img}" class="astro-img" alt="${m.id}">` : `<span class="catalog-empty">${m.id}</span>`}
+                ${ok ? `<span class="badge badge-emerald" style="position:absolute;top:5px;right:5px;padding:1px 6px;font-size:0.6rem;">${recs.length}枚</span>` : ''}
+            </div>
+            <div style="padding:7px;">
+                <div class="flex justify-between"><strong class="mono" style="font-size:0.82rem;color:var(--text-bright);">${m.id}</strong><span class="mono" style="font-size:0.66rem;color:var(--amber);">${m.mag.toFixed(1)}等</span></div>
+                <div style="font-size:0.71rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.jp}</div>
+            </div>`;
+        card.addEventListener('click', () => openCatModal(m.num));
+        grid.appendChild(card);
+    });
+}
+
+function openCatModal(num) {
+    state.catModalNum = num;
+    const m = MESSIER.find(x => x.num === num);
+    const recs = state.records.filter(r => (r.tags || []).some(t => t.toUpperCase() === `#M${num}`));
+    const covId = state.covers[`M${num}`];
+    const cov = recs.find(r => r.id === covId) || recs[0];
+    $('catModalTitle').textContent = `${m.id} ${m.jp}`;
+    $('catModalSub').textContent = `${m.en} ・ ${m.type} ・ ${m.maj}′×${m.min}′ ・ ${m.mag.toFixed(1)}等`;
+    $('catCoverBox').innerHTML = cov && cov.img
+        ? `<img src="${cov.img}" class="astro-img" style="width:100%;max-height:220px;object-fit:contain;border-radius:7px;background:#02040a;" alt=""><div class="mono mt-1" style="font-size:0.7rem;color:var(--emerald);">表紙: ${cov.date} ${cov.title||''}</div>`
+        : `<p style="padding:14px;color:var(--text-muted);font-size:0.76rem;">#M${num} の記録写真がありません</p>`;
+    const list = $('catPhotoList'); list.innerHTML = '';
+    recs.forEach(r => {
+        const isCov = cov && cov.id === r.id;
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = `target-card${isCov ? ' selected' : ''}`;
+        b.innerHTML = `<img src="${r.img}" class="rec-card-img astro-img" style="border-radius:5px;" alt="">
+            <strong style="font-size:0.76rem;">${r.title||'無題'} (${r.date})</strong>
+            <span style="font-size:0.68rem;color:${isCov?'var(--emerald)':'var(--cyan)'};">${isCov?'✓ 表紙に選択中':'表紙にする'}</span>`;
+        b.addEventListener('click', async () => {
+            await dbPut('covers', { key: `M${num}`, recordId: r.id });
+            await reloadDB();
+            openCatModal(num);
+            toast(`${m.id} の表紙を更新しました`);
+        });
+        list.appendChild(b);
+    });
+    $('catModal').classList.remove('hidden');
+}
+
+function renderModalTags() {
+    const b = $('recTagList'); b.innerHTML = '';
+    state.modalTags.forEach(t => {
+        const s = document.createElement('span'); s.className = 'tag-chip';
+        s.innerHTML = `${t} <button type="button" class="tag-del">×</button>`;
+        s.querySelector('.tag-del').addEventListener('click', () => { state.modalTags = state.modalTags.filter(x => x !== t); renderModalTags(); });
+        b.appendChild(s);
+    });
+}
+function addModalTag(raw) {
+    raw.split(/[\s,、]+/).forEach(p => { const t = normTag(p); if (t && !state.modalTags.includes(t)) state.modalTags.push(t); });
+    renderModalTags();
+}
+function openRecModal(edit = null, presetTags = []) {
+    $('recModal').classList.remove('hidden');
+    $('recFile').value = '';
+    if (edit) {
+        $('recModalTitle').textContent = '記録を編集';
+        $('recId').value = edit.id; $('recDate').value = edit.date; $('recTitle').value = edit.title || '';
+        $('recRig').value = edit.rig || ''; $('recExp').value = edit.exp || ''; $('recMemo').value = edit.memo || '';
+        state.modalTags = [...(edit.tags || [])]; state.modalImg = edit.img || '';
+        $('recDelBtn').classList.remove('hidden');
+    } else {
+        $('recModalTitle').textContent = '撮影写真を記録';
+        $('recId').value = ''; $('recDate').value = state.selDate || fmtDate(new Date()); $('recTitle').value = '';
+        $('recRig').value = ''; $('recExp').value = ''; $('recMemo').value = '';
+        state.modalTags = presetTags.map(normTag).filter(Boolean); state.modalImg = '';
+        $('recDelBtn').classList.add('hidden');
+    }
+    const pv = $('recPreview');
+    if (state.modalImg) { pv.src = state.modalImg; pv.classList.remove('hidden'); } else pv.classList.add('hidden');
+    renderModalTags();
+}
+
+function makeDemoImg(lbl, c1, c2, pair = false) {
+    const cv = document.createElement('canvas'); cv.width = 640; cv.height = 400;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#04060d'; g.fillRect(0, 0, 640, 400);
+    for (let i = 0; i < 200; i++) {
+        g.fillStyle = `rgba(240,245,255,${Math.random()*0.8+0.2})`;
+        g.beginPath(); g.arc(Math.random()*640, Math.random()*400, Math.random()*1.3+0.3, 0, Math.PI*2); g.fill();
+    }
+    const blob = (x, y, rx, ry, rot, a, b) => {
+        g.save(); g.translate(x, y); g.rotate(rot); g.scale(1, ry / rx);
+        const gr = g.createRadialGradient(0, 0, 4, 0, 0, rx);
+        gr.addColorStop(0, a); gr.addColorStop(0.55, b); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); g.restore();
+    };
+    if (pair) { blob(220, 210, 95, 50, -0.35, c1, c2); blob(440, 150, 72, 18, 0.35, '#fecdd3', 'rgba(225,29,72,0.38)'); }
+    else blob(320, 200, 125, 76, -0.25, c1, c2);
+    g.fillStyle = 'rgba(255,255,255,0.68)'; g.font = '600 14px monospace'; g.fillText(`DEMO: ${lbl}`, 14, 382);
+    return cv.toDataURL('image/jpeg', 0.85);
+}
+
+async function seedDemo() {
+    const t = new Date(), d1 = fmtDate(t), d2 = fmtDate(new Date(t.getTime() - 86400000 * 3));
+    const items = [
+        { id: 'demo1', date: d2, title: 'M81 単体テスト', tags: ['#M81', '#テスト'], rig: 'IMX585 / 800mm', exp: '120s×20枚', memo: '自宅テスト', img: makeDemoImg('M81 Single', '#fff7ed', 'rgba(56,189,248,0.32)', false), ts: Date.now() - 3000 },
+        { id: 'demo2', date: d1, title: 'M81 & M82 ペア構図', tags: ['#M81', '#M82', '#遠征'], rig: 'IMX585 / 400mm', exp: '180s×30枚', memo: '広視野ペア', img: makeDemoImg('M81+M82 Pair', '#fef3c7', 'rgba(147,197,253,0.34)', true), ts: Date.now() - 2000 },
+        { id: 'demo3', date: d1, title: 'M42 オリオン大星雲', tags: ['#M42', '#遠征'], rig: 'IMX585 / 400mm', exp: '60s×45枚', memo: '中心部短秒', img: makeDemoImg('M42 Orion', '#ffe4e6', 'rgba(225,29,72,0.46)', false), ts: Date.now() - 1000 }
+    ];
+    for (const r of items) await dbPut('records', r);
+    await reloadDB();
+    toast('デモ記録3件（#M81, #M81 #M82, #M42）を追加しました');
+}
+
+/* =====================================================================
+   8. 設定保存・初期化
+   ===================================================================== */
+function saveSettings() {
+    localStorage.setItem(LS_SETTINGS, JSON.stringify({
+        curNum: state.curNum, sensor: $('sensorPreset').value,
+        sw: parseFloat($('sensorW').value), sh: parseFloat($('sensorH').value),
+        fl: parseFloat($('flInput').value), rot: parseFloat($('rotInput').value),
+        survey: $('surveySelect').value, night: state.night, pref: $('prefSelect').value
+    }));
+    $('homeRigBadge').textContent = '保存済み';
+    toast('設定を保存しました');
+}
+function loadSettings() {
+    try {
+        const s = JSON.parse(localStorage.getItem(LS_SETTINGS) || 'null');
+        if (!s) return;
+        if (s.curNum) state.curNum = s.curNum;
+        if (s.sensor) $('sensorPreset').value = s.sensor;
+        if (s.sw) $('sensorW').value = s.sw;
+        if (s.sh) $('sensorH').value = s.sh;
+        if (s.fl) { $('flInput').value = s.fl; $('flSlider').value = Math.min(2000, s.fl); }
+        if (typeof s.rot === 'number') { $('rotInput').value = s.rot; $('rotSlider').value = s.rot; }
+        if (s.survey) $('surveySelect').value = s.survey;
+        if (s.pref) $('prefSelect').value = s.pref;
+        if (s.night) { state.night = true; document.documentElement.setAttribute('data-night', 'true'); $('nightModeLabel').textContent = '通常'; }
+        $('homeRigBadge').textContent = '保存済み';
+    } catch (_) {}
+}
+
+function setTimeMins(m) {
+    const mm = ((Math.round(m) % 1440) + 1440) % 1440;
+    const str = `${String(Math.floor(mm / 60)).padStart(2,'0')}:${String(mm % 60).padStart(2,'0')}`;
+    $('obsTimeInput').value = str; $('obsTimeSlider').value = mm; $('obsTimeBadge').textContent = str;
+}
+
+async function init() {
+    initBg();
+    PREFS.forEach((p, i) => {
+        const o = document.createElement('option'); o.value = i; o.textContent = p[0];
+        if (i === 37) o.selected = true;
+        $('prefSelect').appendChild(o);
+    });
+    fillMessierSel();
+    state.selDate = fmtDate(new Date());
+    $('obsDateInput').value = state.selDate;
+    setTimeMins(21 * 60);
+    loadSettings();
+    const isCus = $('sensorPreset').value === 'custom';
+    $('sensorW').readOnly = !isCus; $('sensorH').readOnly = !isCus;
+
+    setupFovDrag();
+    await openDB().catch(() => {});
+    await reloadDB();
+
+    // ナビ & 暗所モード
+    document.querySelectorAll('.nav-trigger').forEach(b => b.addEventListener('click', () => switchView(b.dataset.nav)));
+    $('homeTopPickBtn').addEventListener('click', () => { selectObj(state.topPickNum, true); switchView('framing'); });
+    $('nightModeBtn').addEventListener('click', () => {
+        state.night = !state.night;
+        document.documentElement.setAttribute('data-night', state.night ? 'true' : 'false');
+        $('nightModeLabel').textContent = state.night ? '通常' : '暗所';
+        if (state.view === 'framing') drawFov();
+        if (state.view === 'targets') updateTargets();
+        if (state.view === 'calendar') renderCalendar();
+        updateHome();
+    });
+
+    // 構図タブ操作
+    $('searchForm').addEventListener('submit', e => { e.preventDefault(); doSearch($('searchInput').value); });
+    $('typeFilterSelect').addEventListener('change', fillMessierSel);
+    $('messierSelect').addEventListener('change', () => selectObj(parseInt($('messierSelect').value, 10), true));
+    $('prevObjBtn').addEventListener('click', () => selectObj(state.curNum > 1 ? state.curNum - 1 : 110, true));
+    $('nextObjBtn').addEventListener('click', () => selectObj(state.curNum < 110 ? state.curNum + 1 : 1, true));
+    document.querySelectorAll('.zoom-btn').forEach(b => b.addEventListener('click', () => {
+        state.zoom = parseFloat(b.dataset.zoom);
+        document.querySelectorAll('.zoom-btn').forEach(x => x.classList.toggle('btn-active', x === b));
+        fetchSkyAndDraw();
+    }));
+    $('autoFitBtn').addEventListener('click', () => {
+        const fv = camFov(), rad = (parseFloat($('rotInput').value) || 0) * Math.PI / 180;
+        const bound = Math.max(Math.abs(fv.w * Math.cos(rad)) + Math.abs(fv.h * Math.sin(rad)), Math.abs(fv.w * Math.sin(rad)) + Math.abs(fv.h * Math.cos(rad)));
+        state.zoom = Math.max(0.5, (bound * 1.18) / (viewArcmin() / state.zoom));
+        fetchSkyAndDraw();
+    });
+    const resetCenter = () => { state.ox = 0; state.oy = 0; state.skyRa = null; state.skyDec = null; updateLcd(); fetchSkyAndDraw(); };
+    $('resetCenterTopBtn').addEventListener('click', resetCenter);
+    $('dpadResetBtn').addEventListener('click', resetCenter);
+
+    $('rotSlider').addEventListener('input', () => setRot(parseFloat($('rotSlider').value)));
+    $('rotInput').addEventListener('input', () => setRot(parseFloat($('rotInput').value) || 0));
+    document.querySelectorAll('.rot-delta').forEach(b => b.addEventListener('click', () => setRot((parseFloat($('rotInput').value) || 0) + parseFloat(b.dataset.d))));
+    document.querySelectorAll('.rot-set').forEach(b => b.addEventListener('click', () => setRot(parseFloat(b.dataset.v))));
+
+    // SynScan折りたたみパッド
+    $('synscanToggleBtn').addEventListener('click', () => {
+        state.synOpen = !state.synOpen;
+        $('synscanBody').classList.toggle('hidden', !state.synOpen);
+        $('synscanToggleLabel').textContent = state.synOpen ? '閉じる ▴' : '展開 ▾';
+    });
+    document.querySelectorAll('.rate-btn').forEach(b => b.addEventListener('click', () => {
+        state.rate = parseFloat(b.dataset.rate);
+        document.querySelectorAll('.rate-btn').forEach(x => x.classList.toggle('btn-active', x === b));
+        $('lcdRate').textContent = b.textContent;
+    }));
+    let hold = null;
+    document.querySelectorAll('.dpad-btn[data-dir]').forEach(btn => {
+        const go = () => {
+            const d = btn.dataset.dir, s = state.rate, lim = viewArcmin() * 0.48;
+            if (d === 'up') state.oy = Math.min(lim, state.oy + s);
+            if (d === 'down') state.oy = Math.max(-lim, state.oy - s);
+            if (d === 'left') state.ox = Math.max(-lim, state.ox - s);
+            if (d === 'right') state.ox = Math.min(lim, state.ox + s);
+            updateLcd(); drawFov();
+        };
+        const stop = () => { if (hold) { clearInterval(hold); hold = null; } };
+        btn.addEventListener('pointerdown', e => { e.preventDefault(); go(); hold = setInterval(go, 120); });
+        btn.addEventListener('pointerup', stop); btn.addEventListener('pointerleave', stop); btn.addEventListener('pointercancel', stop);
+    });
+    $('recenterFetchBtn').addEventListener('click', () => {
+        const obj = curObj();
+        const bRa = state.skyRa !== null ? state.skyRa : obj.raDeg, bDec = state.skyDec !== null ? state.skyDec : obj.dec;
+        const cosD = Math.max(0.1, Math.cos(bDec * Math.PI / 180));
+        state.skyRa = (bRa - (state.ox / 60) / cosD + 360) % 360;
+        state.skyDec = Math.max(-89.9, Math.min(89.9, bDec + state.oy / 60));
+        state.ox = 0; state.oy = 0;
+        fetchSkyAndDraw();
+        toast('枠の中心座標で実写を再取得しました');
+    });
+
+    const onOpt = () => { if (state.view === 'framing') drawFov(); updateHome(); };
+    $('sensorPreset').addEventListener('change', () => {
+        const k = $('sensorPreset').value;
+        if (SENSORS[k]) { $('sensorW').value = SENSORS[k].w; $('sensorH').value = SENSORS[k].h; }
+        $('sensorW').readOnly = k !== 'custom'; $('sensorH').readOnly = k !== 'custom';
+        onOpt();
+    });
+    $('sensorW').addEventListener('input', onOpt);
+    $('sensorH').addEventListener('input', onOpt);
+    $('flInput').addEventListener('input', () => { $('flSlider').value = Math.min(2000, Math.max(14, parseFloat($('flInput').value) || 14)); onOpt(); });
+    $('flSlider').addEventListener('input', () => { $('flInput').value = $('flSlider').value; onOpt(); });
+    document.querySelectorAll('.fl-btn').forEach(b => b.addEventListener('click', () => { $('flInput').value = b.dataset.fl; $('flSlider').value = b.dataset.fl; onOpt(); }));
+    $('surveySelect').addEventListener('change', fetchSkyAndDraw);
+    $('chkThirds').addEventListener('change', drawFov);
+    $('chkMoon').addEventListener('change', drawFov);
+    $('saveSettingsBtn').addEventListener('click', saveSettings);
+    $('resetSettingsBtn').addEventListener('click', () => { localStorage.removeItem(LS_SETTINGS); location.reload(); });
+
+    // おすすめタブ
+    ['prefSelect','obsDateInput','minAltSlider','azSSlider','azESlider','chkMirror'].forEach(id => $(id).addEventListener('input', updateTargets));
+    $('obsTimeInput').addEventListener('input', () => { const [h,m] = ($('obsTimeInput').value||'21:00').split(':').map(Number); $('obsTimeSlider').value = h*60+m; $('obsTimeBadge').textContent = $('obsTimeInput').value; updateTargets(); });
+    $('obsTimeSlider').addEventListener('input', () => { setTimeMins(parseInt($('obsTimeSlider').value, 10)); updateTargets(); });
+    document.querySelectorAll('.time-preset').forEach(b => b.addEventListener('click', () => {
+        const n = new Date(), p = b.dataset.p;
+        if (p === 'now') { $('obsDateInput').value = fmtDate(n); setTimeMins(n.getHours()*60+n.getMinutes()); }
+        else if (p === '21') { $('obsDateInput').value = fmtDate(n); setTimeMins(21*60); }
+        else { $('obsDateInput').value = fmtDate(new Date(n.getTime()+86400000)); setTimeMins(parseInt(p,10)*60); }
+        updateTargets();
+    }));
+    document.querySelectorAll('.az-preset').forEach(b => b.addEventListener('click', () => {
+        const [s, e] = b.dataset.az.split(',').map(Number);
+        $('azSSlider').value = s; $('azESlider').value = e;
+        document.querySelectorAll('.az-preset').forEach(x => x.classList.toggle('btn-active', x === b));
+        updateTargets();
+    }));
+    document.querySelectorAll('.sort-btn').forEach(b => b.addEventListener('click', () => {
+        state.sortMode = b.dataset.sort;
+        document.querySelectorAll('.sort-btn').forEach(x => x.classList.toggle('btn-active', x === b));
+        updateTargets();
+    }));
+    const comp = $('compassCanvas');
+    comp.addEventListener('click', e => {
+        const r = comp.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        const h = state.compassHits.find(t => Math.hypot(t.x - x, t.y - y) < 18);
+        if (h) { selectObj(h.num, true); switchView('framing'); }
+    });
+    comp.addEventListener('mousemove', e => {
+        const r = comp.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        const h = state.compassHits.find(t => Math.hypot(t.x - x, t.y - y) < 14);
+        const tp = $('compassTip');
+        if (h) { tp.textContent = `${h.id} ${h.jp} (${h.alt.toFixed(0)}°)`; tp.style.left = `${Math.min(r.width-120, x+8)}px`; tp.style.top = `${Math.max(4, y-28)}px`; tp.classList.remove('hidden'); }
+        else tp.classList.add('hidden');
+    });
+
+    // カレンダー & 比較
+    $('calSubTabBtn').addEventListener('click', () => setCalSub('cal'));
+    $('cmpSubTabBtn').addEventListener('click', () => setCalSub('cmp'));
+    $('calPrevBtn').addEventListener('click', () => { if (--state.calM < 0) { state.calM = 11; state.calY--; } renderCalendar(); });
+    $('calNextBtn').addEventListener('click', () => { if (++state.calM > 11) { state.calM = 0; state.calY++; } renderCalendar(); });
+    $('calNowBtn').addEventListener('click', () => { const n = new Date(); state.calY = n.getFullYear(); state.calM = n.getMonth(); state.selDate = fmtDate(n); renderCalendar(); renderDayList(); });
+    $('seedDemoBtn').addEventListener('click', seedDemo);
+    $('addRecTopBtn').addEventListener('click', () => openRecModal(null));
+    $('addRecDayBtn').addEventListener('click', () => openRecModal(null));
+    $('cmpTagFilter').addEventListener('input', renderCompare);
+    $('cmpSideBtn').addEventListener('click', () => { state.cmpMode = 'side'; $('cmpSideBtn').classList.add('btn-active'); $('cmpSliderBtn').classList.remove('btn-active'); renderCompare(); });
+    $('cmpSliderBtn').addEventListener('click', () => { state.cmpMode = 'slider'; $('cmpSliderBtn').classList.add('btn-active'); $('cmpSideBtn').classList.remove('btn-active'); renderCompare(); });
+
+    // 記録モーダル
+    const closeR = () => $('recModal').classList.add('hidden');
+    $('recCloseBtn').addEventListener('click', closeR); $('recCancelBtn').addEventListener('click', closeR);
+    $('recFile').addEventListener('change', async e => {
+        const f = e.target.files[0]; if (!f) return;
+        state.modalImg = await compressImage(f, 1280, 0.84);
+        $('recPreview').src = state.modalImg; $('recPreview').classList.remove('hidden');
+    });
+    $('recAddTagBtn').addEventListener('click', () => { addModalTag($('recTagInput').value); $('recTagInput').value = ''; $('recTagSug').innerHTML = ''; });
+    $('recTagInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addModalTag($('recTagInput').value); $('recTagInput').value = ''; $('recTagSug').innerHTML = ''; } });
+    $('recTagInput').addEventListener('input', () => {
+        const q = $('recTagInput').value.trim().replace(/^#/,'').toLowerCase();
+        const s = $('recTagSug'); s.innerHTML = ''; if (!q) return;
+        MESSIER.filter(m => m.id.toLowerCase().includes(q) || String(m.num) === q || m.jp.includes(q)).slice(0, 6).forEach(m => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-xs';
+            b.textContent = `+ #${m.id}`; b.addEventListener('click', () => { addModalTag(`#${m.id}`); $('recTagInput').value = ''; s.innerHTML = ''; });
+            s.appendChild(b);
+        });
+    });
+    $('recAddCurBtn').addEventListener('click', () => addModalTag(`#M${state.curNum}`));
+    $('recForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        if ($('recTagInput').value.trim()) addModalTag($('recTagInput').value);
+        const rec = {
+            id: $('recId').value || `rec_${Date.now()}_${Math.random().toString(36).slice(2,5)}`,
+            date: $('recDate').value, title: $('recTitle').value.trim(),
+            tags: [...state.modalTags], rig: $('recRig').value.trim(), exp: $('recExp').value.trim(),
+            memo: $('recMemo').value.trim(), img: state.modalImg, ts: Date.now()
+        };
+        await dbPut('records', rec);
+        state.selDate = rec.date;
+        closeR(); await reloadDB(); toast('記録を保存しました');
+    });
+    $('recDelBtn').addEventListener('click', async () => {
+        const id = $('recId').value; if (!id) return;
+        await dbDel('records', id); closeR(); await reloadDB(); toast('削除しました');
+    });
+
+    // 図鑑
+    document.querySelectorAll('.cat-st-btn').forEach(b => b.addEventListener('click', () => {
+        state.catStatus = b.dataset.st;
+        document.querySelectorAll('.cat-st-btn').forEach(x => x.classList.toggle('btn-active', x === b));
+        renderCatalog();
+    }));
+    $('catTypeSel').addEventListener('change', renderCatalog);
+    $('catSearch').addEventListener('input', renderCatalog);
+    $('catCloseBtn').addEventListener('click', () => $('catModal').classList.add('hidden'));
+    $('catClearCoverBtn').addEventListener('click', async () => {
+        if (!state.catModalNum) return;
+        await dbDel('covers', `M${state.catModalNum}`);
+        await reloadDB(); openCatModal(state.catModalNum);
+    });
+    $('catGoFrameBtn').addEventListener('click', () => { $('catModal').classList.add('hidden'); selectObj(state.catModalNum, true); switchView('framing'); });
+    $('catGoAddBtn').addEventListener('click', () => {
+        const n = state.catModalNum; $('catModal').classList.add('hidden');
+        switchView('calendar'); setCalSub('cal'); openRecModal(null, [`#M${n}`]);
+    });
+
+    // バックアップ
+    $('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ v: 3, records: state.records, covers: state.covers })], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ROST_backup_${fmtDate(new Date())}.json`; a.click();
+        toast('JSONバックアップを書き出しました');
+    });
+    $('importJsonBtn').addEventListener('click', () => $('importJsonInput').click());
+    $('importJsonInput').addEventListener('change', async e => {
+        const f = e.target.files[0]; if (!f) return;
+        try {
+            const p = JSON.parse(await f.text());
+            if (Array.isArray(p.records)) for (const r of p.records) await dbPut('records', r);
+            if (p.covers) for (const [k, v] of Object.entries(p.covers)) await dbPut('covers', { key: k, recordId: v });
+            await reloadDB(); toast('データを復元しました');
+        } catch (_) { toast('読み込みに失敗しました'); }
+        e.target.value = '';
+    });
+
+    window.addEventListener('resize', () => {
+        if (state.view === 'framing') resizeFovCanvas();
+        if (state.view === 'targets') { resizeCompass(); updateTargets(); }
+    });
+
+    updateHome();
+}
+
+window.onload = init;
+</script>
+</body>
+</html>
+```
